@@ -1,8 +1,8 @@
 {
   "format": 1,
-  "release_id": "webmail-1.6.20-shcp.1",
+  "release_id": "webmail-1.6.20-shcp.2",
   "version": "1.6.20",
-  "revision": 1,
+  "revision": 2,
   "source_date_epoch": 1793318400,
   "roundcube": {
     "file": "roundcubemail-1.6.20-complete.tar.gz",
