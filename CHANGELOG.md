@@ -6,6 +6,41 @@
 - Match declared SHCP webmail proxy IPv4 and IPv6 CIDR ranges when identifying login clients.
 - Limit SHCP webmail password guesses per verified client and target account.
 - Fix SHCP DAV migration blocking on unrelated SQLite orphans and report migration errors.
+- Security: Fix (again) HTTP request injection via the spellcheck ATD backend
+- Security: Fix CSS-scoping bypass via html comments in inline style
+- Security: Fix remote content blocking bypass via CSS comments in SVG FuncIRI attributes
+- Security: Fix CSS-scoping bypass via a direct access to CSS proxy and multiple style links
+- Security: Fix response disclosure in the CSS proxy using leading whitespace/BOM
+- Security: Fix namespace-prefixed attribute bypass of the washtml attribute allowlist (PHP < 8.4)
+- Security: Fix (again) bug where insecure attachment content (PDF/PostScript/SVG) was passed to ImageMagick
+- Security: Fix sieve script injection via a comparator name
+- Security: Fix DoS via uncapped MAPI multi-value loop in rcube_tnef_decoder
+- Security: Fix XML injection in XIMSS driver of the password plugin
+- Security: Fix falling back to insecure IMAP/SMTP/Managesieve connection when TLS is configured but no capability reported
+- Security: Fix Sieve script injection via the body/address/envelope part fields
+
+## Release 1.6.21
+
+- Security: Fix open redirect via IMAP error recovery on attachment get
+- Security: Fix so Received: header includes only trusted hostname and forwarded IP from a trusted proxy
+- Security: Fix bug where some managesieve destructive actions could have been triggered cross-site via GET
+- Security: Fix Sieve script injection via a rule operator
+- Security: Fix Sieve script injection via set/include modifiers
+- Security: Fix bug where resolve_url() ignored trusted host setting
+- Security: Fix mail header injection via a MDN subject
+- Security: Fix HTTP request injection via the spellcheck ATD backend
+- Security: Fix IMAP command injection via CRLF in _uid parameter with messages_cache enabled
+- Security: Fix SSRF in CSS proxy via incomplete is_local_url() nip.io/sslip.io bypass
+- Security: Fix CSRF validation bypass for file-only POST requests
+- Security: Fix `disabled_actions` restriction bypass by writing '_' instead of '-' in the action name
+- Security: Fix CSRF validation bypass for mail purge/expunge commands
+- Security: Fix passing potentally unsafe attachment content into ImageMagick on image type conversion
+- Security: Fix Unbounded CPU loop/DoS in rcube_session::unserialize() via a negative length token
+- Security: Fix SSRF filter (is_local_url()) bypass via 6to4 (2002::/16) addresses
+- Security: Fix so IMAP host input is validated more strictly
+
+## Release 1.6.20
+
 - Security: Fix IMAP command injection via CRLF in `_uid` parameter of mail/headers and mail/viewsource action
 - Security: Fix bug where an alias login wasn't qualified by IMAP host
 - Security: Add a size limit to the CSS proxy content processing
