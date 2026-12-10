@@ -1,7 +1,9 @@
 # webmail-1.6.22-shcp.1 source lock — review notes
 
-DRAFT: waiting for the release authority (owner). The eight entries below have an empty `review`,
-so `source-audit.php` refuses this lock until they are reviewed. The other 40 entries are
+REVIEWED: the release authority (owner) approved the eight entries below on 2026-12-10. Their
+`review` reads "Approved by the release authority (owner), 2026-12-10: preferred source and notice
+pinned by sha256; licence expression as recorded in REVIEW.md." The owner's approval was relayed by
+the coordinator, and the Forge typed the strings. The other 40 entries are
 byte-identical to the approved webmail-1.6.20-shcp.2 lock (sha256 `6e2d7114…5efe3`), with the same
 source, notice, sha256 and review. For their licence readings, see `../webmail-1.6.20-shcp.1/REVIEW.md`
 and `../webmail-1.6.19-shcp.1/REVIEW.md`.
@@ -84,3 +86,11 @@ Scratch `/var/tmp/forge-webmail-lock-20261210T142755Z`; PHP 8.5.13, git 2.47.3, 
 - Unstubbed, the audit refuses (rc 1): `Preferred-source and license review absent: guzzlehttp/guzzle@7.17.0`. With one digest
   altered, it refuses (rc 1): `Missing or modified source`.
 - `php distribution/test-distribution.php` returns rc 0.
+
+## Checked after review (2026-12-10)
+
+- The eight review strings were filled in with `wm_write_json`. Only those eight `review` fields
+  differ from the draft lock (`24dba4d0…813d`).
+- With the reviewed lock, unstubbed, `source-audit.php PAYLOAD LOCK SOURCES OUT` accepts all 48
+  (rc 0).
+- `php distribution/test-distribution.php`: rc 0 (39 PASS, 0 FAIL).
