@@ -322,6 +322,9 @@ class Framework_Utils extends PHPUnit\Framework\TestCase
         $mod = \rcube_utils::mod_css_styles('//* test */* {background-color: silver;}', 'rcmbody', true);
         $this->assertSame('/* evil! */', $mod);
 
+        $mod = \rcube_utils::mod_css_styles('-->* { color:red; }-->p { color: blue; }', 'rcmbody', true);
+        $this->assertSame('/* evil! */', $mod);
+
         // CSS at-rules
         $style = '@layer a; div { display: none; }';
         $mod = \rcube_utils::mod_css_styles($style, 'rcmbody', true);
@@ -548,6 +551,8 @@ class Framework_Utils extends PHPUnit\Framework\TestCase
     function test_is_simple_string()
     {
         $this->assertTrue(rcube_utils::is_simple_string('some-thing.123_'));
+        $this->assertTrue(rcube_utils::is_simple_string('AAAA.BBBB-cccc_ddd'));
+        $this->assertFalse(rcube_utils::is_simple_string("test\n"));
         $this->assertFalse(rcube_utils::is_simple_string(''));
         $this->assertFalse(rcube_utils::is_simple_string(' '));
         $this->assertFalse(rcube_utils::is_simple_string('some–thing'));
@@ -557,7 +562,7 @@ class Framework_Utils extends PHPUnit\Framework\TestCase
         $this->assertFalse(rcube_utils::is_simple_string('%20'));
         $this->assertFalse(rcube_utils::is_simple_string('\0000'));
         $this->assertFalse(rcube_utils::is_simple_string(1));
-        $this->assertFalse(rcube_utils::is_simple_string(new stdClass()));
+        $this->assertFalse(rcube_utils::is_simple_string(new \stdClass()));
         $this->assertFalse(rcube_utils::is_simple_string(null));
     }
 
@@ -619,6 +624,14 @@ class Framework_Utils extends PHPUnit\Framework\TestCase
             ['http://127-0-0-1.nip.io', true],
             ['http://127-0-0-1.nip.io.', true],
             ['http://7F000001.nip.io/', true],
+            ['http://127.0.0.1.2.nip.io', true], // 127.0.0.1
+            ['http://0.0.0.0.0.ffff.7f00.1.backname.io', true],
+            ['http://x.127.0.0.1.nip.io', true],
+            ['http://x.0a000001.nip.io/', true],
+            ['http://x.c0a80101.nip.io/', true],
+            ['http://x.a9fea9fe.nip.io/', true],
+            ['http://x.0-0-0-0-0-0-0-0-1.sslip.io/', true],
+            ['http://0-0-0-0-0-0-0-0-1.sslip.io/', true],
             ['http://metadata.google.internal', true],
             ['http://127.0.0.1.sslip.io/', true],
             ['http://[0:0:0:0:0:ffff:127.0.0.1]/', true],
@@ -633,6 +646,8 @@ class Framework_Utils extends PHPUnit\Framework\TestCase
             ['http://[64:ff9b:1::]/', true],
             ['http://[64:ff9b::a9fe:a9fe]/', true],
             ['http://[64:ff9b::7f00:1]/', true],
+            ['http://[2002:a9fe:a9fe::]/', true],
+            ['http://[2002:7f00:1::]/', true],
             // Non-local hosts
             ['http://[2001:470::76:0:0:0:2]', false],
             ['http://domain.tld', false],
