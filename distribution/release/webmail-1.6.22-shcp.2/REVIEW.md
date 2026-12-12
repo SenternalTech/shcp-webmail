@@ -1,7 +1,11 @@
 # webmail-1.6.22-shcp.2 source lock — review notes
 
-DRAFT: waiting for the release authority (owner). Seven entries below have an empty `review`, so
-`source-audit.php` refuses this lock until they are reviewed. The other 41 entries are byte-identical
+PARTLY REVIEWED: the release authority (owner) approved all seven entries below on 2026-12-12
+(relayed by the coordinator, answer "Approve all 7"). The four upstream entries carry the review
+"Approved by the release authority (owner), 2026-12-12: preferred source and notice pinned by sha256;
+licence expression as recorded in REVIEW.md." The three `shcp/*` entries keep an empty `review` until
+they are repointed at the tag commit (see "Before the cut"), so `source-audit.php` still refuses this
+lock until then. The other 41 entries are byte-identical
 to approved entries: 39 from the webmail-1.6.22-shcp.1 lock (sha256 `cd0ab166…588b`) and 2 from the
 webmail-1.6.20-shcp.2 lock, with the same source, notice, sha256 and review.
 
@@ -70,3 +74,10 @@ removed lines are identical, in the same order. Only hunk offsets moved, because
 hooks (`carddav_cache_access`, `carddav_cache_namespace`, `carddav_account`,
 `carddav_admin_settings`, `carddav_accounts_prepare`, `carddav_accounts_filter`) and the
 `_carddav_abook_id` export provenance are unchanged.
+
+## Checked after review (2026-12-12)
+
+- The four upstream review strings were filled in with the same JSON encoding as `wm_write_json`.
+  Only those four `review` fields differ from the draft lock (`79d6285f…ead6`).
+- The three `shcp/*` reviews are filled in at the repoint, with the same approval, once the tag
+  commit exists.

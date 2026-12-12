@@ -186,7 +186,7 @@
                 "MIT"
             ],
             "license_expression": "MIT",
-            "review": "",
+            "review": "Approved by the release authority (owner), 2026-12-12: preferred source and notice pinned by sha256; licence expression as recorded in REVIEW.md.",
             "preferred_source": true,
             "source": {
                 "file": "guzzlehttp-guzzle-7.16.1-src.tar.gz",
@@ -348,7 +348,7 @@
                 "MIT"
             ],
             "license_expression": "MIT",
-            "review": "",
+            "review": "Approved by the release authority (owner), 2026-12-12: preferred source and notice pinned by sha256; licence expression as recorded in REVIEW.md.",
             "preferred_source": true,
             "source": {
                 "file": "mstilkerich-carddavclient-v1.5.1-src.tar.gz",
@@ -366,7 +366,7 @@
                 "GPL-2.0-or-later"
             ],
             "license_expression": "GPL-2.0-or-later",
-            "review": "",
+            "review": "Approved by the release authority (owner), 2026-12-12: preferred source and notice pinned by sha256; licence expression as recorded in REVIEW.md.",
             "preferred_source": true,
             "source": {
                 "file": "mstilkerich-rcmcarddav-5.1.5-src.tar.gz",
@@ -744,7 +744,7 @@
                 "BSD-3-Clause"
             ],
             "license_expression": "BSD-3-Clause",
-            "review": "",
+            "review": "Approved by the release authority (owner), 2026-12-12: preferred source and notice pinned by sha256; licence expression as recorded in REVIEW.md.",
             "preferred_source": true,
             "source": {
                 "file": "sabre-vobject-4.6.1-src.tar.gz",
