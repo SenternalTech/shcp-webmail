@@ -1,6 +1,6 @@
 --- a/src/Config.php
 +++ b/src/Config.php
-@@ -69,6 +69,12 @@
+@@ -69,6 +69,12 @@ class Config
      /** @var ?rcube_cache */
      protected $cache;
  
@@ -13,7 +13,7 @@
      public static function inst(): Config
      {
          if (!isset(self::$inst)) {
-@@ -132,7 +138,8 @@
+@@ -132,7 +138,8 @@ class Config
          if (!isset($this->cache)) {
              // TODO make TTL and cache type configurable
              $rcube = rcube::get_instance();
@@ -23,7 +23,7 @@
          }
  
          if (!isset($this->cache)) {
-@@ -167,6 +174,8 @@
+@@ -167,6 +174,8 @@ class Config
       */
      public static function makeAccount(array $accountCfg): Account
      {
@@ -34,19 +34,19 @@
          if ($password == "%b") {
 --- a/src/Frontend/AdminSettings.php
 +++ b/src/Frontend/AdminSettings.php
-@@ -208,6 +208,9 @@
-                 $prefs = [];
+@@ -215,6 +215,9 @@ class AdminSettings
              }
          }
-+
+ 
 +        $hook = \rcube::get_instance()->plugins->exec_hook('carddav_admin_settings', ['prefs'=>$prefs]);
 +        $prefs = $hook['prefs'];
- 
++
          $gprefs = [];
          if (isset($prefs['_GLOBAL'])) {
+             if (is_array($prefs['_GLOBAL'])) {
 --- a/src/Frontend/AddressbookManager.php
 +++ b/src/Frontend/AddressbookManager.php
-@@ -219,6 +219,7 @@
+@@ -220,6 +220,7 @@ class AddressbookManager
       */
      public function getAccountIds(bool $presetsOnly = false): array
      {
@@ -54,7 +54,7 @@
          $db = Config::inst()->db();
  
          if (!isset($this->accountsDb)) {
-@@ -230,7 +231,8 @@
+@@ -231,7 +232,8 @@ class AddressbookManager
              }
          }
  
@@ -64,7 +64,7 @@
  
          if ($presetsOnly) {
              $result = array_filter($result, function (array $v): bool {
-@@ -254,7 +256,7 @@
+@@ -255,7 +257,7 @@ class AddressbookManager
          $this->getAccountIds();
  
          // check that this addressbook ID actually refers to one of the user's addressbooks
@@ -73,7 +73,7 @@
              $accountCfg = $this->accountsDb[$accountId];
              $accountCfg["password"] = Utils::decryptPassword($accountCfg["password"]);
              return $accountCfg;
-@@ -415,7 +417,8 @@
+@@ -420,7 +422,8 @@ class AddressbookManager
              }
          }
  
@@ -83,7 +83,7 @@
  
          // filter out the addressbooks of the accounts matching the filter conditions
          if ($presetsOnly) {
-@@ -446,7 +449,7 @@
+@@ -451,7 +454,7 @@ class AddressbookManager
          $this->getAddressbookIds();
  
          // check that this addressbook ID actually refers to one of the user's addressbooks
@@ -94,15 +94,15 @@
  
 --- a/src/Addressbook.php
 +++ b/src/Addressbook.php
-@@ -98,6 +98,7 @@
+@@ -98,6 +98,7 @@ class Addressbook extends rcube_addressbook
          $this->readonly = ($config['readonly'] != '0');
          $this->date_cols = ['birthday', 'anniversary'];
          $this->id       = $dbid;
 +        Config::assertCacheAccess($this->id);
  
-         $this->dataConverter = new DataConversion($dbid);
+         $this->dataConverter = new DataConversion($dbid, $config['download_photos'] === '1');
          $this->coltypes = $this->dataConverter->getColtypes();
-@@ -117,6 +118,7 @@
+@@ -117,6 +118,7 @@ class Addressbook extends rcube_addressbook
      // phpcs:ignore PSR1.Methods.CamelCapsMethodName -- method name defined by rcube_addressbook class
      public function get_name(): string
      {
@@ -110,7 +110,7 @@
          return $this->config['name'];
      }
  
-@@ -135,6 +137,7 @@
+@@ -135,6 +137,7 @@ class Addressbook extends rcube_addressbook
      // phpcs:ignore PSR1.Methods.CamelCapsMethodName -- method name defined by rcube_addressbook class
      public function set_search_set($filter): void
      {
@@ -118,7 +118,7 @@
          if (is_array($filter)) {
              $ftyped = [];
              foreach (array_keys($filter) as $k) {
-@@ -158,6 +161,7 @@
+@@ -158,6 +161,7 @@ class Addressbook extends rcube_addressbook
      // phpcs:ignore PSR1.Methods.CamelCapsMethodName -- method name defined by rcube_addressbook class
      public function get_search_set()
      {
@@ -126,7 +126,7 @@
          return $this->filter;
      }
  
-@@ -166,6 +170,7 @@
+@@ -166,6 +170,7 @@ class Addressbook extends rcube_addressbook
       */
      public function reset(): void
      {
@@ -134,7 +134,7 @@
          $this->result = null;
          $this->filter = [];
      }
-@@ -200,6 +205,7 @@
+@@ -200,6 +205,7 @@ class Addressbook extends rcube_addressbook
      // phpcs:ignore PSR1.Methods.CamelCapsMethodName -- method name defined by rcube_addressbook class
      public function list_records($cols = null, $subset = 0, $nocount = false)
      {
@@ -142,7 +142,7 @@
          $first = ($this->list_page - 1) * $this->page_size;
          $result = new rcube_result_set(0, $first);
  
-@@ -283,6 +289,7 @@
+@@ -283,6 +289,7 @@ class Addressbook extends rcube_addressbook
       */
      public function search($fields, $value, $mode = 0, $select = true, $nocount = false, $required = [])
      {
@@ -150,7 +150,7 @@
          $logger = Config::inst()->logger();
          $mode = intval($mode);
  
-@@ -376,6 +383,7 @@
+@@ -376,6 +383,7 @@ class Addressbook extends rcube_addressbook
       */
      public function count(): rcube_result_set
      {
@@ -158,7 +158,7 @@
          try {
              $numCards = $this->doCount();
              return new rcube_result_set($numCards, ($this->list_page - 1) * $this->page_size);
-@@ -395,6 +403,7 @@
+@@ -395,6 +403,7 @@ class Addressbook extends rcube_addressbook
      // phpcs:ignore PSR1.Methods.CamelCapsMethodName -- method name defined by rcube_addressbook class
      public function get_result(): ?rcube_result_set
      {
@@ -166,7 +166,7 @@
          return $this->result;
      }
  
-@@ -413,6 +422,7 @@
+@@ -413,6 +422,7 @@ class Addressbook extends rcube_addressbook
      // phpcs:ignore PSR1.Methods.CamelCapsMethodName -- method name defined by rcube_addressbook class
      public function get_record($id, $assoc = false)
      {
@@ -174,7 +174,7 @@
          $infra = Config::inst();
          $logger = $infra->logger();
  
-@@ -448,6 +458,7 @@
+@@ -448,6 +458,7 @@ class Addressbook extends rcube_addressbook
      // phpcs:ignore PSR1.Methods.CamelCapsMethodName -- method name defined by rcube_addressbook class
      public function set_sort_order($sort_col = null, $sort_order = null): void
      {
@@ -182,7 +182,7 @@
          if (isset($sort_col) && key_exists($sort_col, $this->coltypes)) {
              $this->sort_col = $sort_col;
          }
-@@ -469,6 +480,7 @@
+@@ -469,6 +480,7 @@ class Addressbook extends rcube_addressbook
       */
      public function insert($save_data, $check = false)
      {
@@ -190,7 +190,7 @@
          $infra = Config::inst();
          $logger = $infra->logger();
  
-@@ -532,6 +544,7 @@
+@@ -532,6 +544,7 @@ class Addressbook extends rcube_addressbook
       */
      public function update($id, $save_cols)
      {
@@ -198,7 +198,7 @@
          $infra = Config::inst();
          $logger = $infra->logger();
  
-@@ -584,6 +597,7 @@
+@@ -584,6 +597,7 @@ class Addressbook extends rcube_addressbook
       */
      public function delete($ids, $force = true)
      {
@@ -206,7 +206,7 @@
          $infra = Config::inst();
          $logger = $infra->logger();
          $db = $infra->db();
-@@ -652,6 +666,7 @@
+@@ -652,6 +666,7 @@ class Addressbook extends rcube_addressbook
      // phpcs:ignore PSR1.Methods.CamelCapsMethodName -- method name defined by rcube_addressbook class
      public function delete_all($with_groups = false): void
      {
@@ -214,7 +214,7 @@
          $infra = Config::inst();
          $logger = $infra->logger();
  
-@@ -713,6 +728,7 @@
+@@ -713,6 +728,7 @@ class Addressbook extends rcube_addressbook
      // phpcs:ignore PSR1.Methods.CamelCapsMethodName -- method name defined by rcube_addressbook class
      public function set_group($group_id): void
      {
@@ -222,7 +222,7 @@
          $infra = Config::inst();
          $logger = $infra->logger();
  
-@@ -744,6 +760,7 @@
+@@ -744,6 +760,7 @@ class Addressbook extends rcube_addressbook
      // phpcs:ignore PSR1.Methods.CamelCapsMethodName -- method name defined by rcube_addressbook class
      public function list_groups($search = null, $mode = 0): array
      {
@@ -230,7 +230,7 @@
          $infra = Config::inst();
          $logger = $infra->logger();
  
-@@ -805,6 +822,7 @@
+@@ -805,6 +822,7 @@ class Addressbook extends rcube_addressbook
      // phpcs:ignore PSR1.Methods.CamelCapsMethodName -- method name defined by rcube_addressbook class
      public function get_group($group_id): ?array
      {
@@ -238,7 +238,7 @@
          $infra = Config::inst();
          $logger = $infra->logger();
  
-@@ -837,6 +855,7 @@
+@@ -837,6 +855,7 @@ class Addressbook extends rcube_addressbook
      // phpcs:ignore PSR1.Methods.CamelCapsMethodName -- method name defined by rcube_addressbook class
      public function create_group($name)
      {
@@ -246,7 +246,7 @@
          $infra = Config::inst();
          $logger = $infra->logger();
  
-@@ -876,6 +895,7 @@
+@@ -876,6 +895,7 @@ class Addressbook extends rcube_addressbook
      // phpcs:ignore PSR1.Methods.CamelCapsMethodName -- method name defined by rcube_addressbook class
      public function delete_group($group_id): bool
      {
@@ -254,7 +254,7 @@
          $infra = Config::inst();
          $logger = $infra->logger();
          $db = $infra->db();
-@@ -934,6 +954,7 @@
+@@ -934,6 +954,7 @@ class Addressbook extends rcube_addressbook
      // phpcs:ignore PSR1.Methods.CamelCapsMethodName -- method name defined by rcube_addressbook class
      public function rename_group($group_id, $newname, &$newid)
      {
@@ -262,7 +262,7 @@
          $infra = Config::inst();
          $logger = $infra->logger();
  
-@@ -1001,6 +1022,7 @@
+@@ -1001,6 +1022,7 @@ class Addressbook extends rcube_addressbook
      // phpcs:ignore PSR1.Methods.CamelCapsMethodName -- method name defined by rcube_addressbook class
      public function add_to_group($group_id, $ids): int
      {
@@ -270,7 +270,7 @@
          /** @var list<string>|string $ids */
          $added = 0;
  
-@@ -1112,6 +1134,7 @@
+@@ -1112,6 +1134,7 @@ class Addressbook extends rcube_addressbook
      // phpcs:ignore PSR1.Methods.CamelCapsMethodName -- method name defined by rcube_addressbook class
      public function remove_from_group($group_id, $ids): int
      {
@@ -278,7 +278,7 @@
          /** @var list<string>|string $ids */
          $deleted = 0;
          $infra = Config::inst();
-@@ -1188,6 +1211,7 @@
+@@ -1188,6 +1211,7 @@ class Addressbook extends rcube_addressbook
      // phpcs:ignore PSR1.Methods.CamelCapsMethodName -- method name defined by rcube_addressbook class
      public function get_record_groups($id): array
      {
@@ -286,7 +286,7 @@
          $id = (string) $id;
          $infra = Config::inst();
          $logger = $infra->logger();
-@@ -1223,6 +1247,7 @@
+@@ -1223,6 +1247,7 @@ class Addressbook extends rcube_addressbook
  
      public function getId(): string
      {
@@ -294,7 +294,7 @@
          return $this->id;
      }
  
-@@ -1233,6 +1258,7 @@
+@@ -1233,6 +1258,7 @@ class Addressbook extends rcube_addressbook
       */
      public function getRefreshTime(): int
      {
@@ -302,7 +302,7 @@
          return intval($this->config['refresh_time']);
      }
  
-@@ -1243,6 +1269,7 @@
+@@ -1243,6 +1269,7 @@ class Addressbook extends rcube_addressbook
       */
      public function resync(): int
      {
@@ -310,7 +310,7 @@
          $infra = Config::inst();
          $logger = $infra->logger();
          $db = $infra->db();
-@@ -1275,6 +1302,7 @@
+@@ -1275,6 +1302,7 @@ class Addressbook extends rcube_addressbook
       */
      public function checkResyncDue(): int
      {
@@ -318,7 +318,7 @@
          $ts_now = time();
          $ts_nextupd = intval($this->config["last_updated"]) + intval($this->config["refresh_time"]);
          return ($ts_nextupd - $ts_now);
-@@ -1609,6 +1637,7 @@
+@@ -1609,6 +1637,7 @@ class Addressbook extends rcube_addressbook
       */
      public function getCardDavObj(): AddressbookCollection
      {
@@ -328,7 +328,7 @@
              $url = $this->config["url"];
 --- a/src/DataConversion.php
 +++ b/src/DataConversion.php
-@@ -422,6 +422,7 @@
+@@ -433,6 +433,7 @@ class DataConversion
          }
  
          $save_data['_carddav_vcard'] = $vcard;
@@ -338,7 +338,7 @@
          return $save_data;
 --- a/carddav.php
 +++ b/carddav.php
-@@ -471,6 +471,8 @@
+@@ -520,6 +520,8 @@ class carddav extends rcube_plugin implements RcmInterface
          /** @psalm-var SaveDataFromDC $save_data */
          foreach ($saveDataSet["result"]->records as &$save_data) {
              if (isset($save_data["_carddav_vcard"])) {

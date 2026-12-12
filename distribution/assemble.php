@@ -264,7 +264,7 @@ function wm_assemble(string $inputs, string $output): void
     // The upstream installer is not served.
     wm_remove_tree("$payload/installer");
     wm_write_json("$output/payload-manifest.json", ['format' => 1, 'release_id' => $lock['release_id'],
-        'roundcube_version' => $lock['version'], 'carddav_version' => '5.1.3',
+        'roundcube_version' => $lock['version'], 'carddav_version' => '5.1.5',
         'protocols' => ['panel_dav' => 1, 'installer_webmail' => 1, 'updater_webmail' => 1],
         'php' => ['minimum' => '8.5', 'extensions' => ['ctype', 'dom', 'fileinfo', 'filter', 'gd', 'iconv', 'intl', 'json', 'mbstring', 'openssl', 'pdo_sqlite', 'session', 'sodium', 'xml', 'zip']],
         'files' => wm_inventory($payload)]);
