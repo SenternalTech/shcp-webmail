@@ -172,7 +172,7 @@ function landing_redirect(array $config, string $method = 'GET', array $get = []
  *
  * @return array<string, mixed>
  */
-function password_login(array $config = []): array
+function password_login(array $config = [], ?callable $later = null): array
 {
     $_GET = [];
     $_POST = ['_user' => 'alice@example.test', '_pass' => 'right password'];
@@ -181,9 +181,20 @@ function password_login(array $config = []): array
     $rcmail->action = 'login';
     $plugin = new shcp_sso();
     $plugin->init();
-    $auth = ['host' => 'localhost', 'user' => 'alice@example.test', 'pass' => 'right password', 'valid' => true, 'error' => null, 'cookiecheck' => true];
-    foreach ($plugin->hooks['authenticate'] ?? [] as $callback) {
-        $auth = $callback($auth);
+    $handlers = $plugin->hooks['authenticate'] ?? [];
+    if ($later !== null) {
+        $handlers[] = $later;
+    }
+    // rcube_plugin_api::exec_hook(): merge each result, stop only on 'break'.
+    $auth = ['host' => 'localhost', 'user' => 'alice@example.test', 'pass' => 'right password', 'valid' => true, 'error' => null, 'cookiecheck' => true, 'abort' => false];
+    foreach ($handlers as $callback) {
+        $ret = $callback($auth);
+        if (is_array($ret)) {
+            $auth = $ret + $auth;
+        }
+        if (!empty($auth['break'])) {
+            break;
+        }
     }
 
     return $auth;
@@ -282,6 +293,13 @@ try {
     $auth = password_login();
     check($auth['abort'] === true && $auth['valid'] === false, 'a password sign-in is refused before any password check');
     check($auth['pass'] === '', 'the refused password is not passed on');
+    check($auth['break'] === true, 'the refusal ends the authenticate chain');
+    $laterRan = false;
+    $auth = password_login([], static function (array $a) use (&$laterRan): array {
+        $laterRan = true;
+        return ['valid' => true, 'abort' => false] + $a;
+    });
+    check(!$laterRan && $auth['valid'] === false && $auth['abort'] === true, 'no later authenticate handler can turn the refusal into a login');
 
     // Logout always ends the sign-in's session.
     check(logout_redirect([]) === $signedOut, 'logout goes to the signed-out page on the same host');

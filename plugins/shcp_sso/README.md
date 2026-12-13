@@ -17,6 +17,10 @@ A token is accepted only from a POST the panel's hand-off page made. Which POSTs
 
 Write the origin the way a browser serializes it: `https`, a lower-case host, and no `:443`. Any other value, `''` included, means webmail has moved but the origin is malformed, so every hand-off is refused rather than falling back to the same-host rule.
 
-## Panel mail landing (shcp-master#3897)
+## Sign-in and sign-out
 
-With `shcp_landing_url` set to the panel's landing (`https://panel.example.com/mail-account`), a plain GET of the login page with no Roundcube session answers 302 to it, and Roundcube's own logout sends the browser to `<landing>/webmail-signed-out`, which ends the landing session. The login POST, a GET carrying `_shcp_direct=1`, AJAX and framed requests, and every authenticated request are untouched: Roundcube's form is always one query parameter away, and a panel outage never takes webmail down. `_shcp_direct=1` sets a session cookie (`shcp_direct`), so a Roundcube session timeout keeps that browser on Roundcube's form. The cookie never decides a logout: every logout goes to `<landing>/webmail-signed-out` and clears it, because an SSO login can follow an escape at a shared browser. A closed landing answers that page with a redirect back to Roundcube's direct form. Unset or null means nothing changes. A value that is not a plain `https://` URL (no query, fragment or userinfo) disables the redirect and is logged rather than followed.
+Roundcube's own login form is off. Webmail opens only through a signed hand-off: from the mailbox portal (on `mail.<domain>` or the webmail tool host, same origin as webmail at `/webmail/`) or from the panel. Every password login POST is refused before any password check, whatever the output mode, and there is no query parameter or cookie that brings the form back.
+
+A request with no Roundcube session is sent with a relative 302 to `/` on the host that served it, which is the mailbox portal's sign-in. Roundcube's logout, including one clicked after the Roundcube session expired, goes to `/mail-account/webmail-signed-out`, which also ends the portal session. AJAX and framed requests leave with Roundcube's session error, whose script reloads the top window into the same redirect.
+
+The installer writes `shcp_landing_url` as null, so both targets stay relative to the serving host. If set, it must be a plain `https://` URL (no query, fragment or userinfo) and replaces the host-relative base (`<landing>` and `<landing>/webmail-signed-out`); any other value is logged and ignored.
