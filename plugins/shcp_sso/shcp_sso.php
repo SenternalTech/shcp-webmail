@@ -331,7 +331,16 @@ class shcp_sso extends rcube_plugin
         // SC-682: refuse a token the browser did not submit from the
         // panel's own origin, and do it BEFORE validate_token(), so a refused
         // submission never reserves (burns) the nonce. See request_is_same_origin().
-        if (!$this->request_is_same_origin()) {
+        // A browser too old to say (no Sec-Fetch-Site) gets a click-through
+        // instead of a dead end; see handoff_verdict().
+        $verdict = $this->handoff_verdict();
+        if ($verdict === 'confirm') {
+            $pending = $this->validate_token($token, reserve: false);
+            if ($pending !== null) {
+                $this->show_click_through($token, $pending);
+            }
+        }
+        if ($verdict !== 'accept') {
             rcube::raise_error([
                 'code' => 403,
                 'message' => 'SSO: token submission rejected, request is not same-origin',
@@ -408,6 +417,68 @@ class shcp_sso extends rcube_plugin
         ], true, false);
 
         return $args;
+    }
+
+    /**
+     * 'accept', 'refuse', or 'confirm' (show the click-through).
+     *
+     * A browser that sends no Sec-Fetch-Site (Safari before 16.4) cannot show
+     * that a hand-off from the mail sign-in on mail.<domain> is same-origin, and
+     * its Origin is neither the panel's nor a listed panel host. Rather than a
+     * dead end it gets a click-through, as the panel does for a GET it did not
+     * send (shcp-base #7811): a page naming the mailbox, whose button re-posts
+     * the token with Roundcube's own session-bound request token. Another site
+     * can neither read that token nor press the button, so the login-CSRF this
+     * check exists for still needs the person to choose to open that mailbox.
+     * A browser that sends Sec-Fetch-Site never gets here.
+     */
+    private function handoff_verdict(): string
+    {
+        if ($this->request_is_same_origin()) {
+            return 'accept';
+        }
+        $site = $_SERVER['HTTP_SEC_FETCH_SITE'] ?? null;
+        if (is_string($site) && $site !== '') {
+            return 'refuse';
+        }
+        if (rcube_utils::get_input_string('_shcp_continue', rcube_utils::INPUT_POST) === '1'
+            && rcmail::get_instance()->check_request(rcube_utils::INPUT_POST)) {
+            return 'accept';
+        }
+
+        return 'confirm';
+    }
+
+    private function show_click_through(string $token, string $email): never
+    {
+        // Not framable (no clickjacked press), not cached (it carries the token).
+        header('Content-Type: text/html; charset=UTF-8');
+        header('Cache-Control: no-store');
+        header('X-Frame-Options: DENY');
+        header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'");
+        header('Referrer-Policy: no-referrer');
+        echo $this->click_through_page($token, $email);
+        exit;
+    }
+
+    /** The button posts back to the URL that was asked (action=""), with Roundcube's request token. */
+    private function click_through_page(string $token, string $email): string
+    {
+        $rcmail = rcmail::get_instance();
+        $h = static fn (string $v): string => htmlspecialchars($v, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $product = $h((string) ($rcmail->config->get('product_name') ?: 'Webmail'));
+
+        return '<!DOCTYPE html><html><head><meta charset="utf-8">'
+            . '<meta name="viewport" content="width=device-width, initial-scale=1"><title>' . $product . '</title>'
+            . '<style>body{font-family:sans-serif;max-width:28rem;margin:4rem auto;padding:0 1rem}button{padding:.6rem 1.4rem}</style>'
+            . '</head><body><h1>' . $product . '</h1>'
+            . '<p>' . $h($rcmail->gettext('email')) . ': <strong>' . $h($email) . '</strong></p>'
+            . '<form method="post" action="">'
+            . '<input type="hidden" name="_sso_token" value="' . $h($token) . '">'
+            . '<input type="hidden" name="_token" value="' . $h($rcmail->get_request_token()) . '">'
+            . '<input type="hidden" name="_shcp_continue" value="1">'
+            . '<button type="submit">' . $h($rcmail->gettext('continue')) . '</button>'
+            . '</form></body></html>';
     }
 
     /**
@@ -667,7 +738,7 @@ class shcp_sso extends rcube_plugin
      * verify. There is deliberately no other way in: no shared secret, no HMAC
      * fallback. Anyone who reads this config can check a token but never make one.
      */
-    private function validate_token(string $token): ?string
+    private function validate_token(string $token, bool $reserve = true): ?string
     {
         $rcmail = rcmail::get_instance();
 
@@ -765,6 +836,10 @@ class shcp_sso extends rcube_plugin
         // flock — lets two PHP processes accept the same token before either cache
         // record reaches cache_shared. The table's cache_key primary key is the lock:
         // exactly one concurrent INSERT can affect a row.
+        // Without $reserve (the click-through): checked, not spent, so its button can still use it.
+        if (!$reserve) {
+            return $email;
+        }
         if (!$this->reserve_nonce($data['nonce'], (int) $data['exp'])) {
             return null;
         }

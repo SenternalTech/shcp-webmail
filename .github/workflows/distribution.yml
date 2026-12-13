@@ -40,6 +40,10 @@ jobs:
       - name: shcp_sso sign-in redirect checks
         run: php tests/shcp-landing.php
 
+      # A browser with no Sec-Fetch-Site gets a click-through, not a dead end.
+      - name: shcp_sso click-through checks
+        run: php tests/shcp-click-through.php
+
       # URLs and digests come from distribution/inputs.json, the same pin the
       # release build uses; assemble.php re-verifies the digests itself.
       - name: Fetch the pinned inputs
