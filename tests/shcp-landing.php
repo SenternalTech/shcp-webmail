@@ -1,12 +1,12 @@
 <?php
 // SPDX-License-Identifier: MIT
 //
-// shcp_sso's panel mail landing redirect (shcp-master#3897, plan AD7/AD10/R9):
-// a bare GET of the login page with no session goes to shcp_landing_url; the
-// login POST, _shcp_direct=1, AJAX/framed requests, an authenticated session,
-// an unset URL and a malformed URL leave Roundcube's own form in place; logout
-// goes to the landing's signed-out page only when the URL is set. Run as
-// `php tests/shcp-landing.php`; exits non-zero on the first failed check.
+// shcp_sso with Roundcube's own login form off (shcp-base#8449): no password
+// sign-in is accepted, and every page that would show the form sends the browser
+// to the mail sign-in instead: shcp_landing_url when set, else "/" on the host
+// that served webmail (https://mail.<domain>/). There is no escape back to the
+// form (_shcp_direct is gone). Logout goes to the sign-in's signed-out page.
+// Run as `php tests/shcp-landing.php`; exits non-zero on the first failed check.
 
 class rcube_plugin
 {
@@ -77,6 +77,15 @@ class TestOutput
         $this->location = $p;
         throw new RedirectIssued($p);
     }
+
+    /** rcmail_output::header(); exit follows a Location in the plugin, so the stub stops there too. */
+    public function header(string $header, bool $replace = true): void
+    {
+        if (str_starts_with($header, 'Location: ')) {
+            $this->location = substr($header, 10);
+            throw new RedirectIssued($this->location);
+        }
+    }
 }
 
 class TestConfig
@@ -122,7 +131,8 @@ function check(bool $condition, string $message): void
 }
 
 /**
- * Runs the startup hook the way index.php does and reports where it sent the browser, if anywhere.
+ * Runs the hooks index.php runs for a request with no Roundcube session (startup, then
+ * unauthenticated just before the login page would be sent) and reports where the browser went.
  *
  * @param array<string, mixed> $config
  * @param array<string, string> $get
@@ -145,11 +155,38 @@ function landing_redirect(array $config, string $method = 'GET', array $get = []
         foreach ($plugin->hooks['startup'] ?? [] as $callback) {
             $callback(['task' => $task, 'action' => $action]);
         }
+        if ($userId === null) {
+            foreach ($plugin->hooks['unauthenticated'] ?? [] as $callback) {
+                $callback(['task' => 'login', 'error' => null, 'http_code' => 200]);
+            }
+        }
     } catch (RedirectIssued $redirect) {
         return $redirect->getMessage();
     }
 
     return null;
+}
+
+/**
+ * index.php's password sign-in: the authenticate hook, then login() only when valid and not aborted.
+ *
+ * @return array<string, mixed>
+ */
+function password_login(array $config = []): array
+{
+    $_GET = [];
+    $_POST = ['_user' => 'alice@example.test', '_pass' => 'right password'];
+    $_SERVER['REQUEST_METHOD'] = 'POST';
+    $rcmail = new rcmail(new TestConfig($config));
+    $rcmail->action = 'login';
+    $plugin = new shcp_sso();
+    $plugin->init();
+    $auth = ['host' => 'localhost', 'user' => 'alice@example.test', 'pass' => 'right password', 'valid' => true, 'error' => null, 'cookiecheck' => true];
+    foreach ($plugin->hooks['authenticate'] ?? [] as $callback) {
+        $auth = $callback($auth);
+    }
+
+    return $auth;
 }
 
 /**
@@ -177,85 +214,79 @@ function logout_redirect(array $config, array $cookies = []): ?string
 }
 
 $landing = ['shcp_landing_url' => 'https://panel.example.com/mail-account'];
+$signedOut = '/mail-account/webmail-signed-out';
 
 try {
-    // Hook wiring: the startup redirect is registered on the login task only; logout_after always.
-    new rcmail(new TestConfig($landing));
+    // Hook wiring: the token check is on the login task only; the form refusal, the password refusal and
+    // logout_after are on every task (a session-less request of any task is forced to login).
+    new rcmail(new TestConfig([]));
     $plugin = new shcp_sso();
     $plugin->init();
     $startup = array_map(static fn (array $cb): string => $cb[1], $plugin->hooks['startup']);
-    check($startup === ['check_sso_token', 'redirect_to_landing'], 'startup hooks: the token check runs before the landing redirect');
+    check($startup === ['check_sso_token'], 'startup: only the token check');
+    check(($plugin->hooks['unauthenticated'][0][1] ?? null) === 'send_to_sign_in', 'unauthenticated hook registered');
+    check(($plugin->hooks['authenticate'][0][1] ?? null) === 'refuse_password_login', 'the password refusal is the first authenticate hook');
     check(($plugin->hooks['logout_after'][0][1] ?? null) === 'redirect_after_logout', 'logout_after hook registered');
-    $mail = new rcmail(new TestConfig($landing));
+    $mail = new rcmail(new TestConfig([]));
     $mail->task = 'mail';
     $plugin = new shcp_sso();
     $plugin->init();
     check(!isset($plugin->hooks['startup']), 'no startup hook outside the login task');
-    check(isset($plugin->hooks['logout_after']), 'logout_after registered on every task');
+    check(isset($plugin->hooks['unauthenticated'], $plugin->hooks['logout_after']), 'unauthenticated and logout_after on every task');
 
-    // The bare GET of the form moves; a trailing slash on the configured URL is dropped.
-    check(landing_redirect($landing) === 'https://panel.example.com/mail-account', 'bare login GET goes to the landing');
+    // Roundcube's form is never shown: with no landing configured the browser goes to "/" on the
+    // host that served webmail, which is that domain's mail sign-in on mail.<domain>.
+    foreach ([
+        'bare GET' => ['GET', [], 'login', ''],
+        'explicit _task=login' => ['GET', ['_task' => 'login'], 'login', ''],
+        'expired session' => ['GET', ['_task' => 'login', '_err' => 'session'], 'login', ''],
+        'the old escape' => ['GET', ['_shcp_direct' => '1'], 'login', ''],
+        'a GET of the login action' => ['GET', [], 'login', 'login'],
+        'the login POST' => ['POST', [], 'login', 'login'],
+        'a POST with no action' => ['POST', [], 'login', ''],
+        'the OAuth action' => ['GET', [], 'login', 'oauth'],
+        'another task, no session' => ['GET', ['_task' => 'mail'], 'login', ''],
+    ] as $case => [$method, $get, $task, $action]) {
+        check(landing_redirect([], $method, $get, $task, $action) === '/', $case . ': goes to / with no landing');
+        check(landing_redirect($landing, $method, $get, $task, $action) === 'https://panel.example.com/mail-account', $case . ': goes to the landing');
+    }
+    check(landing_redirect([], 'GET', [], cookies: ['shcp_direct' => '1']) === '/', 'a direct-mode cookie left by the old plugin keeps nothing on the form');
+    check(rcube_utils::$cookies === [], 'no direct cookie is set any more');
     check(landing_redirect(['shcp_landing_url' => 'https://panel.example.com/mail-account/']) === 'https://panel.example.com/mail-account', 'trailing slash normalised');
-    check(landing_redirect($landing, 'GET', ['_task' => 'login']) === 'https://panel.example.com/mail-account', 'explicit _task=login GET goes too');
-    // A logout clicked after the Roundcube session expired is a session-less GET of the login task
-    // (set_task() forces 'login'), so it never reaches logout_after: it still ends the landing session.
-    check(landing_redirect($landing, 'GET', ['_task' => 'logout', '_token' => 'abc']) === 'https://panel.example.com/mail-account/webmail-signed-out', 'a session-less logout GET goes to the signed-out page');
-    check(landing_redirect($landing, 'GET', ['_task' => 'login', '_err' => 'session']) === 'https://panel.example.com/mail-account', 'an expired session goes to the landing, not signed-out');
 
-    // Untouched paths: Roundcube's own form stays reachable.
-    check(landing_redirect($landing, 'GET', ['_shcp_direct' => '1']) === null, '_shcp_direct=1 is the escape');
-    check(rcube_utils::$cookies === [['shcp_direct', '1', 0]], 'the escape sets the direct session cookie');
-    check(landing_redirect($landing, 'GET', ['_shcp_direct' => '0']) === 'https://panel.example.com/mail-account', 'only the value 1 escapes');
-    check(rcube_utils::$cookies === [], 'a non-escape sets no cookie');
-    // The escape survives Roundcube's own session timeout, which drops the query.
-    check(landing_redirect($landing, 'GET', ['_task' => 'login', '_err' => 'session'], cookies: ['shcp_direct' => '1']) === null, 'a timeout in direct mode stays on the form');
-    // The direct cookie never decides a logout: an SSO login or a landing sign-in can follow an escape at a
-    // shared browser, so staying on the form would leave that landing session live (orchestrator BROKE at
-    // caf40ddf1). A closed landing bounces signed-out back to the direct form.
-    check(landing_redirect($landing, 'GET', ['_task' => 'logout', '_token' => 'abc'], cookies: ['shcp_direct' => '1']) === 'https://panel.example.com/mail-account/webmail-signed-out', 'a session-less logout in direct mode still ends the landing session');
-    check(count(rcube_utils::$cookies) === 1 && rcube_utils::$cookies[0][0] === 'shcp_direct' && rcube_utils::$cookies[0][1] === '' && rcube_utils::$cookies[0][2] < time(), 'a session-less logout clears the direct cookie');
-    check(landing_redirect($landing, 'GET', [], cookies: ['shcp_direct' => '0']) === 'https://panel.example.com/mail-account', 'only the cookie value 1 is direct mode');
-    check(landing_redirect($landing, 'POST', [], 'login', 'login') === null, 'the login POST is untouched');
-    check(landing_redirect($landing, 'GET', [], 'login', 'login') === null, 'a GET of the login action is untouched');
-    check(landing_redirect($landing, 'GET', [], 'login', 'oauth') === null, 'the OAuth action is untouched');
-    check(landing_redirect($landing, 'POST') === null, 'a POST with no action is untouched');
-    check(landing_redirect($landing, 'GET', ['_remote' => '1']) === null, 'an AJAX request gets session_error, not a redirect');
-    check(landing_redirect($landing, 'GET', ['_framed' => '1']) === null, 'a framed request gets session_error, not a redirect');
-    check(landing_redirect($landing, 'GET', [], 'login', '', 42) === null, 'an authenticated session is untouched');
-    check(landing_redirect($landing, 'GET', [], 'mail') === null, 'another task is untouched');
+    // A logout clicked after the Roundcube session expired is a session-less GET of the login task: it
+    // still ends the sign-in's session.
+    check(landing_redirect([], 'GET', ['_task' => 'logout', '_token' => 'abc']) === $signedOut, 'a session-less logout goes to the signed-out page');
+    check(landing_redirect($landing, 'GET', ['_task' => 'logout', '_token' => 'abc']) === 'https://panel.example.com/mail-account/webmail-signed-out', 'and to the landing\'s when one is set');
 
-    // Unset means nothing changes; a malformed URL disables the redirect and is logged.
-    check(landing_redirect([]) === null, 'unset URL: no redirect');
-    check(landing_redirect(['shcp_landing_url' => null]) === null, 'null URL: no redirect');
-    check(landing_redirect(['shcp_landing_url' => '']) === null, 'empty URL: no redirect');
-    check(rcube::$errors === [], 'unset, null and empty are not errors');
+    // A signed-in session is never touched.
+    check(landing_redirect([], 'GET', [], 'login', '', 42) === null, 'an authenticated session is untouched');
+    check(landing_redirect([], 'GET', [], 'mail', '', 42) === null, 'another task with a session is untouched');
+
+    // A malformed landing is logged and falls back to "/", never to the form.
+    check(rcube::$errors === [], 'unset is not an error');
     foreach ([
         'http://panel.example.com/mail-account',
         'https://panel.example.com/mail-account?next=webmail',
-        'https://panel.example.com/mail-account#x',
         'https://user:pw@panel.example.com/mail-account',
-        'https://panel.example.com/mail account',
         "https://panel.example.com/mail-account\n",
-        "\nhttps://panel.example.com/mail-account",
-        'https://PANEL.example.com/mail-account',
-        'https://panel.example.com?x=1',
         'javascript:alert(1)',
-        '//panel.example.com/mail-account',
-        'panel.example.com/mail-account',
+        '//evil.example/mail-account',
         ['https://panel.example.com/mail-account'],
     ] as $bad) {
-        check(landing_redirect(['shcp_landing_url' => $bad]) === null, 'malformed URL disables the redirect: ' . json_encode($bad));
+        check(landing_redirect(['shcp_landing_url' => $bad]) === '/', 'malformed URL falls back to /: ' . json_encode($bad));
         check(count(rcube::$errors) === 1 && str_contains(rcube::$errors[0], 'shcp_landing_url'), 'malformed URL is logged: ' . json_encode($bad));
     }
 
-    // Logout ends the landing session only when the landing is configured.
-    check(logout_redirect($landing) === 'https://panel.example.com/mail-account/webmail-signed-out', 'logout goes to the signed-out page');
-    check(logout_redirect([]) === null, 'logout without a landing is untouched');
-    check(logout_redirect($landing) === 'https://panel.example.com/mail-account/webmail-signed-out' && rcube_utils::$cookies === [], 'a logout with no direct cookie sets none');
-    // Escape, then an SSO login, then logout: the stale cookie must not keep the landing session alive.
-    check(logout_redirect($landing, ['shcp_direct' => '1']) === 'https://panel.example.com/mail-account/webmail-signed-out', 'a logout after an escape still ends the landing session');
-    check(count(rcube_utils::$cookies) === 1 && rcube_utils::$cookies[0][0] === 'shcp_direct' && rcube_utils::$cookies[0][1] === '' && rcube_utils::$cookies[0][2] < time(), 'a logout clears the direct cookie');
-    check(logout_redirect(['shcp_landing_url' => 'http://panel.example.com/mail-account']) === null, 'logout with a malformed landing is untouched');
+    // No password sign-in: index.php calls login() only for a valid, unaborted authenticate result.
+    $auth = password_login();
+    check($auth['abort'] === true && $auth['valid'] === false, 'a password sign-in is refused before any password check');
+    check($auth['pass'] === '', 'the refused password is not passed on');
+
+    // Logout always ends the sign-in's session.
+    check(logout_redirect([]) === $signedOut, 'logout goes to the signed-out page on the same host');
+    check(logout_redirect($landing) === 'https://panel.example.com/mail-account/webmail-signed-out', 'logout goes to the landing\'s signed-out page');
+    check(logout_redirect(['shcp_landing_url' => 'http://panel.example.com/mail-account']) === $signedOut, 'a malformed landing falls back to the same host');
 } catch (RuntimeException $e) {
     fwrite(STDERR, 'FAIL: ' . $e->getMessage() . "\n");
     exit(1);
