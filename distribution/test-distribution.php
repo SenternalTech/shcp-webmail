@@ -65,6 +65,38 @@ try {
     rejected(fn() => wm_substitute_package($tmp, $tmp, "$tmp/omit", ['replaces' => 'v1.2.3'] + $socket), 'substitution refuses an unexpected upstream version');
     check(wm_json($metadata)['packages'] === [$stale], 'refused substitution leaves Composer metadata unchanged');
 
+    $html5 = wm_json(__DIR__ . '/inputs.json')['html5'];
+    check($html5['package'] === 'masterminds/html5' && version_compare($html5['version'], '2.12.0', '>='),
+        'html5 is substituted by a release past the advisories (PKSA-hwqc-tm2g-7g35, PKSA-cnsr-z4mf-dxg5)');
+    check(in_array('src/HTML5.php', $html5['files'], true) && in_array('LICENSE.txt', $html5['files'], true),
+        'the html5 substitute ships its parser and its licence');
+    $runtime = "$tmp/omit/vendor/composer/installed.php";
+    $entry = fn(string $name, string $pretty, string $normalized, string $reference) => "        '$name' => array(\n"
+        . "            'pretty_version' => '$pretty',\n            'version' => '$normalized',\n"
+        . "            'reference' => '$reference',\n            'type' => 'library',\n"
+        . "            'install_path' => __DIR__ . '/../$name',\n            'aliases' => array(),\n"
+        . "            'dev_requirement' => false,\n        ),\n";
+    $old = str_repeat('8', 40);
+    $other = $entry('masterminds/html5-extra', '2.7.6', '2.7.6.0', str_repeat('9', 40));
+    $before = "<?php return array(\n    'versions' => array(\n" . $entry('masterminds/html5', '2.7.6', '2.7.6.0', $old) . $other . "    ),\n);\n";
+    file_put_contents($runtime, $before);
+    wm_installed_version("$tmp/omit", $html5);
+    $versions = (require $runtime)['versions'];
+    check($versions['masterminds/html5']['pretty_version'] === $html5['version']
+        && $versions['masterminds/html5']['version'] === $html5['version'] . '.0'
+        && $versions['masterminds/html5']['reference'] === $html5['reference'],
+        'installed.php names the substituted version and reference');
+    check($versions['masterminds/html5-extra']['pretty_version'] === '2.7.6'
+        && str_replace($entry('masterminds/html5', $html5['version'], $html5['version'] . '.0', $html5['reference']),
+            $entry('masterminds/html5', '2.7.6', '2.7.6.0', $old), file_get_contents($runtime)) === $before,
+        'installed.php changes only the substituted package, and only its version and reference');
+    file_put_contents($runtime, $before);
+    rejected(fn() => wm_installed_version("$tmp/omit", ['replaces' => '2.7.5'] + $html5), 'installed.php refuses an unexpected upstream version');
+    check(file_get_contents($runtime) === $before, 'refused installed.php edit leaves it unchanged');
+    rejected(fn() => wm_installed_version("$tmp/omit", ['package' => 'masterminds/absent'] + $html5), 'installed.php refuses a package it does not list');
+    unlink($runtime);
+    rejected(fn() => wm_installed_version("$tmp/omit", $html5), 'a payload without installed.php is refused');
+
     file_put_contents("$tmp/member", "deterministic bytes\n");
     $members = ['webmail-1.6.19-shcp.1/member' => "$tmp/member"];
     wm_write_source_archive("$tmp/one.tar.gz", $members, 1789776000);

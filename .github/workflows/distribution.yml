@@ -50,7 +50,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/inputs"
-          for k in roundcube carddav net_socket; do
+          for k in roundcube carddav net_socket html5; do
             file=$(jq -er ".$k.file" distribution/inputs.json)
             url=$(jq -er ".$k.url" distribution/inputs.json)
             curl -fsSL --retry 3 -o "$RUNNER_TEMP/inputs/$file" "$url"
@@ -112,3 +112,24 @@ jobs:
           if grep -q 'rtf-html-php' "$payload/vendor/composer/installed.json"; then
             echo "rtf-html-php still in Composer metadata" >&2; exit 1
           fi
+
+      # Security substitution: received HTML mail is parsed by the html5 release
+      # inputs.json names, never the advisory-affected one upstream vendors.
+      - name: Verify the html5 substitution
+        run: |
+          set -euo pipefail
+          payload="$RUNNER_TEMP/assembled/payload"
+          inventory="$RUNNER_TEMP/inventory.json"
+          version=$(jq -er '.html5.version' distribution/inputs.json)
+          replaced=$(jq -er '.html5.replaces' distribution/inputs.json)
+          jq -e --arg id "masterminds/html5@$version" 'has($id)' "$inventory" >/dev/null \
+            || { echo "html5 is not the substitute $version" >&2; exit 1; }
+          if jq -e --arg id "masterminds/html5@$replaced" 'has($id)' "$inventory" >/dev/null; then
+            echo "html5 $replaced still inventoried" >&2; exit 1
+          fi
+          php -r '$v = (require $argv[1])["versions"]["masterminds/html5"]; exit($v["pretty_version"] === $argv[2] ? 0 : 1);' \
+            "$payload/vendor/composer/installed.php" "$version" \
+            || { echo "installed.php does not name html5 $version" >&2; exit 1; }
+          php -r 'require $argv[1] . "/vendor/autoload.php"; $h = new Masterminds\HTML5(["disable_html_ns" => true]);
+            $d = $h->loadHTML("<p title=\"x\">ok</p>"); exit($d->getElementsByTagName("p")->length === 1 ? 0 : 1);' "$payload" \
+            || { echo "the substituted html5 does not parse" >&2; exit 1; }
