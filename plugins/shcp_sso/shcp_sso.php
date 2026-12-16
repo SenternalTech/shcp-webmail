@@ -29,12 +29,10 @@
  *   // browser serializes it (lower-case host, no default :443). When set, it
  *   // replaces both rules above.
  *   $config['shcp_sso_panel_origin'] = 'https://panel.example.com';
- *   // Roundcube's own login form is off (shcp-base#8449): no password sign-in is
- *   // accepted, and a browser with no Roundcube session is sent to the mail
- *   // sign-in instead of the form. Unset: "/" on the host that served webmail,
- *   // which on mail.<domain> is that domain's sign-in. Set (both tools on their
- *   // own hosts): the panel's mail landing (shcp-master#3897).
- *   $config['shcp_landing_url'] = 'https://panel.example.com/mail-account';
+ *   // Roundcube's own login form is off: no password sign-in is accepted,
+ *   // and a browser with no Roundcube session goes to the mailbox portal. Unset
+ *   // or null (the installer's default): "/" on the host that served webmail.
+ *   $config['shcp_landing_url'] = null;
  *
  * Token format: base64(json_payload).hex(ed25519_signature)
  * Payload: {"email": "user@domain.com", "exp": unix_timestamp, "nonce": "random_hex"}
@@ -94,7 +92,8 @@ class shcp_sso extends rcube_plugin
         $this->add_hook('managesieve_connect', [$this, 'inject_sieve_auth']);
         // Every failed login must leave a countable trace (see mark_login_failed).
         $this->add_hook('login_failed', [$this, 'mark_login_failed']);
-        // First, so the limiter after it sees an invalid attempt and does nothing.
+        // First, and it breaks the hook chain: no later handler (the limiter
+        // included) runs for a password sign-in.
         $this->add_hook('authenticate', [$this, 'refuse_password_login']);
         $this->add_hook('authenticate', [$this, 'limit_login']);
         $this->add_hook('login_after', [$this, 'mark_login_success']);
@@ -112,19 +111,18 @@ class shcp_sso extends rcube_plugin
     }
 
     /**
-     * Roundcube's own form is off (shcp-base#8449): webmail opens only through the
-     * mail sign-in and its one-click sign-on, so the mailbox's two-step sign-in
-     * cannot be walked around. Every password sign-in is refused here, before
-     * Roundcube checks the password, whatever the output mode (page, framed or
-     * AJAX). The SSO login calls rcmail::login() itself and never runs this hook.
+     * Roundcube's own form is off: webmail opens only through the mailbox portal's
+     * signed hand-off, so the mailbox's two-step sign-in cannot be walked around.
+     * Every password sign-in is refused here, before Roundcube checks the password,
+     * whatever the output mode (page, framed or AJAX). The SSO login calls
+     * rcmail::login() itself and never runs this hook.
+     *
+     * exec_hook() stops only on 'break', not 'abort': without it every later
+     * authenticate handler would still run and could hand back valid = true.
      */
     public function refuse_password_login(array $args): array
     {
-        $args['valid'] = false;
-        $args['abort'] = true;
-        $args['pass'] = '';
-
-        return $args;
+        return ['valid' => false, 'abort' => true, 'break' => true, 'pass' => ''] + $args;
     }
 
     /**
@@ -158,8 +156,7 @@ class shcp_sso extends rcube_plugin
 
     /**
      * On the landing when one is configured, else on the host that served
-     * webmail: mail.<domain>/mail-account/..., or the panel's, which sends a
-     * closed landing to its own front page.
+     * webmail: the mailbox portal's /mail-account/... on that mail host.
      */
     private function signed_out_url(): string
     {
@@ -423,7 +420,7 @@ class shcp_sso extends rcube_plugin
      * 'accept', 'refuse', or 'confirm' (show the click-through).
      *
      * A browser that sends no Sec-Fetch-Site (Safari before 16.4) cannot show
-     * that a hand-off from the mail sign-in on mail.<domain> is same-origin, and
+     * that a hand-off from the mailbox portal on its mail host is same-origin, and
      * its Origin is neither the panel's nor a listed panel host. Rather than a
      * dead end it gets a click-through, as the panel does for a GET it did not
      * send (shcp-base #7811): a page naming the mailbox, whose button re-posts
@@ -565,10 +562,9 @@ class shcp_sso extends rcube_plugin
      * it. A missing Origin and the opaque "null" a cross-origin redirect leaves
      * are refused. Every browser sends Origin on a cross-origin POST.
      *
-     * The one other sender is the mail sign-in on mail.<domain> (shcp-base#8449),
-     * which shares its origin with webmail there: same-origin with an https
-     * Origin. The host cannot be compared (see request_is_same_origin()), but
-     * only this browser's own page on that origin can earn same-origin.
+     * The other sender is the mailbox portal on the same mail host (mail.<domain>
+     * or the webmail tool host): same-origin with an https Origin, which only a
+     * page on that origin can earn (the host itself cannot be compared here).
      */
     private function request_is_from_panel(mixed $panel): bool
     {
