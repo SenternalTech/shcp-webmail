@@ -151,6 +151,30 @@ function wm_installed_package(string $payload, string $package, ?callable $edit)
     wm_write_json($path, $installed);
 }
 
+/**
+ * Composer's runtime record (vendor/composer/installed.php) names the same version as
+ * installed.json, so a substituted package must not keep reporting the version it replaced.
+ */
+function wm_installed_version(string $payload, array $input): void
+{
+    $path = "$payload/vendor/composer/installed.php";
+    $text = is_file($path) ? file_get_contents($path) : false;
+    if ($text === false) {
+        throw new RuntimeException('Composer runtime metadata is absent');
+    }
+    $pattern = '/(\n {8}' . preg_quote(var_export($input['package'], true), '/') . ' => array\(\n'
+        . ' {12}\'pretty_version\' => )\'([^\']*)\'(,\n {12}\'version\' => )\'[^\']*\'(,\n {12}\'reference\' => )\'[0-9a-f]{40}\'/';
+    if (preg_match_all($pattern, $text, $found) !== 1 || $found[2][0] !== $input['replaces']) {
+        throw new RuntimeException('Composer runtime metadata does not identify ' . $input['package'] . '@' . $input['replaces']);
+    }
+    $normalized = ltrim($input['version'], 'v') . '.0';
+    $text = preg_replace_callback($pattern, fn(array $m): string => $m[1] . var_export($input['version'], true)
+        . $m[3] . var_export($normalized, true) . $m[4] . var_export($input['reference'], true), $text);
+    if (file_put_contents($path, $text) === false) {
+        throw new RuntimeException('Cannot write Composer runtime metadata');
+    }
+}
+
 function wm_substitute_package(string $inputs, string $output, string $payload, array $input): void
 {
     $target = "$payload/{$input['path']}";
@@ -166,6 +190,7 @@ function wm_substitute_package(string $inputs, string $output, string $payload, 
         $entry['license'] = $input['license'];
         return $entry;
     });
+    wm_installed_version($payload, $input);
     $scratch = "$output/substitute";
     wm_directory($scratch);
     wm_unpack("$inputs/{$input['file']}", $scratch, $input);
@@ -245,7 +270,10 @@ function wm_assemble(string $inputs, string $output): void
         wm_process(['git', 'apply', '--check', __DIR__ . '/patches/' . $patch], "$payload/$target");
         wm_process(['git', 'apply', __DIR__ . '/patches/' . $patch], "$payload/$target");
     }
-    wm_substitute_package($inputs, $output, $payload, $lock['net_socket']);
+    // Reviewed substitutions: net_socket for its licence, html5 for its security fixes.
+    foreach (['net_socket', 'html5'] as $substitute) {
+        wm_substitute_package($inputs, $output, $payload, $lock[$substitute]);
+    }
     foreach ($lock['omit'] as $component => $omission) {
         wm_omit($payload, $component, $omission);
     }
