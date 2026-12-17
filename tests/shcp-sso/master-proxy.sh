@@ -482,6 +482,7 @@ stamped-404-thrice asked=3 killed=1 task=login misses=0
 server-error-thrice asked=3 killed=1 task=login misses=0
 gate-refused-thrice asked=3 killed=1 task=login misses=0
 mixed-no-answer asked=3 killed=1 task=login misses=0
+checked-then-quiet asked=1 killed=0
 WANT
 
 # The client, against a real TLS listener: it sends the webmail gate token and the session's

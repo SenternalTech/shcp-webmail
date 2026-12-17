@@ -720,6 +720,13 @@ if ($mode === 'session-check') {
     $scenario('server-error-thrice', $sso + ['shcp_sso_checked_at' => $stale], [500, 500, 500], 3);
     $scenario('gate-refused-thrice', $sso + ['shcp_sso_checked_at' => $stale], [403, 403, 403], 3);
     $scenario('mixed-no-answer', $sso + ['shcp_sso_checked_at' => $stale], [500, 0, 302], 3);
+    // A check restarts the interval: the next request within it asks nothing.
+    $rcmail->killed = 0;
+    $_SESSION = $sso + ['shcp_sso_checked_at' => $stale];
+    $p = $make([200, 200]);
+    $p->check_sso_session(['task' => 'mail', 'action' => 'list']);
+    $p->check_sso_session(['task' => 'mail', 'action' => 'list']);
+    echo 'checked-then-quiet asked=', $p->asked, ' killed=', $rcmail->killed, "\n";
     exit(0);
 }
 
