@@ -259,7 +259,7 @@ file_put_contents($testPlugin, $pluginSource);
 require $testPlugin;
 $method = new ReflectionMethod(shcp_sso::class, 'validate_token');
 $method->setAccessible(true);
-$result = $method->invoke(new shcp_sso(), $argv[3]);
+$result = $method->invoke(new shcp_sso(), $argv[3], getenv('SSO_RESERVE') !== '0');
 
 echo $result === null ? "REJECT\n" : "ACCEPT\n";
 foreach (rcube::$errors as $error) {

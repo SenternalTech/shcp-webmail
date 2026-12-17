@@ -101,6 +101,30 @@ else
     fail "sequential replay result: first=${first}, second=${second}"
 fi
 
+# The click-through peek (reserve: false) checks a token without spending it,
+# so its button can; check_sso_token's accept path is the one that spends it.
+nonce='44444444444444444444444444444444'
+token="$(run_worker mint "${DB}" 'user@example.com' "${expires}" "${nonce}")"
+before="$(run_worker count "${DB}")"
+peek="$(SSO_RESERVE=0 run_worker validate "${DB}" "${token}" "${PLUGIN}" 2>/dev/null)"
+after="$(run_worker count "${DB}")"
+spend="$(run_worker validate "${DB}" "${token}" "${PLUGIN}" 2>/dev/null)"
+if [[ "${peek}" == 'ACCEPT' && "${before}" -eq "${after}" && "${spend}" == 'ACCEPT' ]]; then
+    pass 'a reserve: false check reserves nothing and leaves the token usable once'
+else
+    fail "peek: peek=${peek}, rows=${before}->${after}, spend=${spend}"
+fi
+entry="$(awk '/function check_sso_token\(/,/^    }$/' "${PLUGIN}")"
+confirm="$(awk '/=== .confirm.\) \{$/,/^        }$/' <<<"${entry}")"
+# shellcheck disable=SC2016 # literal PHP source, not shell expansions
+if [[ "$(grep -cF '$this->validate_token(' <<<"${entry}")" -eq 2 ]] \
+    && grep -qxF '        $email = $this->validate_token($token);' <<<"${entry}" \
+    && grep -qF 'validate_token($token, reserve: false)' <<<"${confirm}"; then
+    pass 'check_sso_token spends the nonce on accept and peeks only on the click-through'
+else
+    fail 'check_sso_token no longer spends on accept, or peeks outside the click-through branch'
+fi
+
 # Roundcube names its PostgreSQL provider "postgres". Exercise that exact
 # branch (including ON CONFLICT), reject backtick SQL before SQLite can
 # normalize it, and pin an explicit UTC offset on timestamptz.
