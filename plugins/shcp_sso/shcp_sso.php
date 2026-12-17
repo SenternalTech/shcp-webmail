@@ -104,6 +104,10 @@ class shcp_sso extends rcube_plugin
         // every other task.
         if (rcmail::get_instance()->task === 'login') {
             $this->add_hook('startup', [$this, 'check_sso_token']);
+        } else {
+            // SC-webmail-sso-session-credential-bound: an SSO session reconnects as the master user, so a
+            // mailbox password change never ends it on its own; ask the panel instead.
+            $this->add_hook('startup', [$this, 'check_sso_session']);
         }
         // index.php runs this just before it would send the login page.
         $this->add_hook('unauthenticated', [$this, 'send_to_sign_in']);
@@ -386,6 +390,12 @@ class shcp_sso extends rcube_plugin
             $rcmail->session->regenerate_id(false);
             $rcmail->session->set_auth_cookie();
 
+            // SC-webmail-sso-session-credential-bound: the token is the session's proof for check_sso_session().
+            $_SESSION['shcp_sso_token'] = $token;
+            $_SESSION['shcp_sso_checked_at'] = time();
+            $_SESSION['shcp_sso_misses'] = 0;
+            $_SESSION['shcp_sso_stamped'] = $this->token_stamped;
+
             // Record the login in the userlogins log (log_logins) like a form
             // login, so SSO sessions are not invisible to the operator.
             $rcmail->log_login();
@@ -406,7 +416,7 @@ class shcp_sso extends rcube_plugin
         // Login failed: disarm so no later hook in this request injects into a
         // non-SSO context.
         $this->sso_active = false;
-        unset($_SESSION['shcp_sso_active']);
+        unset($_SESSION['shcp_sso_active'], $_SESSION['shcp_sso_token']);
 
         rcube::raise_error([
             'code' => 403,
@@ -414,6 +424,112 @@ class shcp_sso extends rcube_plugin
         ], true, false);
 
         return $args;
+    }
+
+    /** How often an SSO session asks the panel whether its mailbox's credential still stands. */
+    private const SESSION_CHECK_INTERVAL = 60;
+
+    /** Checks in a row with no answer before the session ends anyway: fail closed, not open. */
+    private const SESSION_CHECK_MAX_MISSES = 3;
+
+    /** Whether the token validate_token() last accepted carries the panel's credential stamp (`st`). */
+    private bool $token_stamped = false;
+
+    private const SESSION_CHECK_ENDPOINT = 'https://127.0.0.1:4650/api/internal/mail/sso-session';
+    private const INTERNAL_TOKEN_FILE = '/etc/shcp-roundcube/internal-token';
+
+    /**
+     * startup hook on every task but login (SC-webmail-sso-session-credential-bound). An SSO session presents
+     * its own login token to the panel at most once a minute. 410 (password changed, owner moved, mailbox
+     * suspended or gone) ends the session at once; no answer ends it after SESSION_CHECK_MAX_MISSES checks.
+     * A session that did not come through SSO is never checked.
+     */
+    public function check_sso_session(array $args): array
+    {
+        if (empty($_SESSION['shcp_sso_active'])) {
+            return $args;
+        }
+        $token = $_SESSION['shcp_sso_token'] ?? null;
+        $now = time();
+        if (is_string($token) && $token !== ''
+            && $now - (int) ($_SESSION['shcp_sso_checked_at'] ?? 0) < self::SESSION_CHECK_INTERVAL) {
+            return $args;
+        }
+
+        // A session from before this check existed has no token: it is ended, once, at the next request.
+        $status = (is_string($token) && $token !== '') ? $this->ask_session_status($token) : 410;
+        $_SESSION['shcp_sso_checked_at'] = $now;
+        // 404 passes only a session whose token predates the check: its panel never stamped it, so it has no
+        // endpoint to ask (the plugin can update before the panel). A stamped token came from a panel that
+        // has the endpoint, so a 404 there (a routing regression, a proxy rule) is no answer: a miss.
+        if ($status === 200 || ($status === 404 && empty($_SESSION['shcp_sso_stamped']))) {
+            $_SESSION['shcp_sso_misses'] = 0;
+
+            return $args;
+        }
+        if ($status !== 410) {
+            $_SESSION['shcp_sso_misses'] = (int) ($_SESSION['shcp_sso_misses'] ?? 0) + 1;
+            if ($_SESSION['shcp_sso_misses'] < self::SESSION_CHECK_MAX_MISSES) {
+                return $args;
+            }
+        }
+
+        rcube::write_log('errors', 'SSO: webmail session ended: ' . ($status === 410 ? 'the mailbox credential changed or the mailbox is unavailable' : 'the panel did not confirm the session'));
+        $rcmail = rcmail::get_instance();
+        $this->sso_active = false;
+        $rcmail->kill_session();
+        $args['task'] = 'login';
+        $args['action'] = '';
+
+        return $args;
+    }
+
+    /** The HTTP status of the panel's answer, or 0 for none. One loopback request, bounded in time and size. */
+    protected function ask_session_status(string $token): int
+    {
+        $rcmail = rcmail::get_instance();
+        $secret = @file_get_contents((string) $rcmail->config->get('shcp_password_token_file', self::INTERNAL_TOKEN_FILE));
+        $secret = is_string($secret) ? trim($secret) : '';
+        if (!preg_match('/\A[\x21-\x7e]{16,512}\z/', $secret)) {
+            return 0;
+        }
+        $url = parse_url((string) $rcmail->config->get('shcp_sso_session_endpoint', self::SESSION_CHECK_ENDPOINT));
+        if (!is_array($url) || ($url['scheme'] ?? '') !== 'https' || empty($url['host'])
+            || preg_match('/[^A-Za-z0-9._:\[\]-]/', $url['host']) || preg_match('/[^\x21-\x7e]/', $url['path'] ?? '/')) {
+            return 0;
+        }
+        // The password driver's TLS rules, not a copy of them: the pinned anchor once the installer
+        // writes it, the unverified loopback call only until then (SC-904).
+        if (!class_exists('rcube_shcp_password', false)) {
+            $driver = __DIR__ . '/../shcp_password/shcp.php';
+            if (!is_readable($driver)) {
+                return 0;
+            }
+            require_once $driver;
+        }
+        $tls = rcube_shcp_password::tls_options($rcmail->config->get('shcp_password_cafile'),
+            $rcmail->config->get('shcp_password_peer_name'), $url['host'], 'ssl');
+        if ($tls === null) {
+            return 0;
+        }
+
+        $body = json_encode(['token' => $token], JSON_UNESCAPED_SLASHES);
+        $fp = @stream_socket_client('ssl://' . $url['host'] . ':' . ($url['port'] ?? 443), $errno, $errstr, 3,
+            STREAM_CLIENT_CONNECT, stream_context_create(['ssl' => $tls]));
+        if (!is_resource($fp)) {
+            return 0;
+        }
+        stream_set_timeout($fp, 3);
+        fwrite($fp, 'POST ' . ($url['path'] ?? '/') . " HTTP/1.0\r\n"
+            . 'Host: ' . $url['host'] . "\r\n"
+            . "Content-Type: application/json\r\n"
+            . 'Content-Length: ' . strlen((string) $body) . "\r\n"
+            . 'X-Internal-Token: ' . $secret . "\r\n"
+            . "Connection: close\r\n\r\n" . $body);
+        $line = fgets($fp, 256);
+        fclose($fp);
+
+        return (is_string($line) && preg_match('#\AHTTP/1\.[01] (\d{3}) #', $line, $m)) ? (int) $m[1] : 0;
     }
 
     /**
@@ -839,6 +955,8 @@ class shcp_sso extends rcube_plugin
         if (!$this->reserve_nonce($data['nonce'], (int) $data['exp'])) {
             return null;
         }
+        // Only a panel that has the session check stamps its tokens (shcp-base#7509).
+        $this->token_stamped = is_string($data['st'] ?? null) && $data['st'] !== '';
 
         // Optional child capability is independently verified/redeemed by the panel; never read it from POST directly.
         $this->dav_ticket = isset($data['dav_ticket']) && is_string($data['dav_ticket']) && strlen($data['dav_ticket']) <= 8192 ? $data['dav_ticket'] : null;
