@@ -53,6 +53,13 @@ jobs:
       - name: shcp_sso composition checks
         run: php tests/shcp-sso/composition.php
 
+      # Master-login proxy auth only for a validated SSO session (SC-676), the origin
+      # rules (SC-682), Ed25519-only tokens (installer#914), and the session re-check
+      # that ends an SSO session once its mailbox's credential changes
+      # (SC-webmail-sso-session-credential-bound), against a local TLS panel stub.
+      - name: shcp_sso master-proxy and session checks
+        run: bash tests/shcp-sso/master-proxy.sh
+
       # URLs and digests come from distribution/inputs.json, the same pin the
       # release build uses; assemble.php re-verifies the digests itself.
       - name: Fetch the pinned inputs

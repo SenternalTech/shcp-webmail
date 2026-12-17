@@ -242,7 +242,10 @@ try {
     $mail->task = 'mail';
     $plugin = new shcp_sso();
     $plugin->init();
-    check(!isset($plugin->hooks['startup']), 'no startup hook outside the login task');
+    // Outside login the one startup hook is the session re-check (SC-webmail-sso-session-credential-bound),
+    // never the token-consuming one.
+    $startup = array_map(static fn (array $cb): string => $cb[1], $plugin->hooks['startup'] ?? []);
+    check($startup === ['check_sso_session'], 'outside the login task: only the session re-check at startup');
     check(isset($plugin->hooks['unauthenticated'], $plugin->hooks['logout_after']), 'unauthenticated and logout_after on every task');
 
     // Roundcube's form is never shown: with no landing configured the browser goes to "/" on the
