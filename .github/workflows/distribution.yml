@@ -44,6 +44,15 @@ jobs:
       - name: shcp_sso click-through checks
         run: php tests/shcp-click-through.php
 
+      # The hand-off nonce is reserved once across two processes and fails closed
+      # (SC-241, SC-569), on Roundcube's real cache_shared schema.
+      - name: shcp_sso nonce reservation checks
+        run: bash tests/shcp-sso/nonce.sh
+
+      # The plugin composes against the real rcube_plugin, declares no $task, ships MIT.
+      - name: shcp_sso composition checks
+        run: php tests/shcp-sso/composition.php
+
       # URLs and digests come from distribution/inputs.json, the same pin the
       # release build uses; assemble.php re-verifies the digests itself.
       - name: Fetch the pinned inputs
