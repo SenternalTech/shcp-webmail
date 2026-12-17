@@ -393,6 +393,17 @@ class rcmail
 
     public int $killed = 0;
 
+    // The click-through page (a hand-off with no Sec-Fetch-Site) renders with these.
+    public function gettext(string $name): string
+    {
+        return $name;
+    }
+
+    public function get_request_token(): string
+    {
+        return 'request-token';
+    }
+
     public function kill_session(): void
     {
         $this->killed++;

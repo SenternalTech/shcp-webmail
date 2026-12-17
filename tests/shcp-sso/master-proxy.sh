@@ -315,9 +315,11 @@ assert_not_logged_in_then_usable() { # <label> <token> [VAR=value...]
     local held retry
     held="$(csrf_flow "${tok}" "$@")"
     retry="$(csrf_flow "${tok}" SSO_SEC_FETCH_SITE=same-origin)"
-    if ! grep -qx 'FLAG=1' <<<"${held}" && ! grep -q '^CALLS=login' <<<"${held}" \
+    if grep -qF '<input type="hidden" name="_shcp_continue" value="1">' <<<"${held}" \
+        && grep -qF "<input type=\"hidden\" name=\"_sso_token\" value=\"${tok}\">" <<<"${held}" \
+        && ! grep -qx 'FLAG=1' <<<"${held}" && ! grep -q '^CALLS=login' <<<"${held}" \
         && grep -qx 'FLAG=1' <<<"${retry}" && grep -qx 'REDIRECT=mail' <<<"${retry}"; then
-        pass "${label}: no login, and the token is still usable from the panel form"
+        pass "${label}: the click-through page re-posts the token, no login, and the token is still usable"
     else
         fail "${label}: held=$(grep -E '^(FLAG|CALLS)=' <<<"${held}" | tr '\n' ' ') retry=$(grep -E '^(FLAG|REDIRECT)=' <<<"${retry}" | tr '\n' ' ')"
     fi
@@ -372,8 +374,8 @@ done
 t10f="$(mint_csrf 'f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0')"
 out="$(env SSO_SEC_FETCH_SITE= SSO_ORIGIN=https://panel.example.com \
     php "${WORKER}" flow "${PLUGIN}" "${TMP_ROOT}/rc.sqlite" "${SIDECAR}" "${t10f}" ok "${IMAP_HOST}" post)"
-if ! grep -qx 'FLAG=1' <<<"${out}" && ! grep -q '^CALLS=login' <<<"${out}"; then
-    pass 'no configured panel hosts: an Origin-only submission does not log in (click-through, not accepted)'
+if grep -qF 'name="_shcp_continue"' <<<"${out}" && ! grep -qx 'FLAG=1' <<<"${out}" && ! grep -q '^CALLS=login' <<<"${out}"; then
+    pass 'no configured panel hosts: an Origin-only submission gets the click-through, not a login'
 else
     fail "unconfigured host list accepted an Origin: $(grep -E '^(FLAG|NONCE_ROWS)=' <<<"${out}" | tr '\n' ' ')"
 fi
