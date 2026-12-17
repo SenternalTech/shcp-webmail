@@ -238,14 +238,17 @@ try {
     check(($plugin->hooks['unauthenticated'][0][1] ?? null) === 'send_to_sign_in', 'unauthenticated hook registered');
     check(($plugin->hooks['authenticate'][0][1] ?? null) === 'refuse_password_login', 'the password refusal is the first authenticate hook');
     check(($plugin->hooks['logout_after'][0][1] ?? null) === 'redirect_after_logout', 'logout_after hook registered');
-    $mail = new rcmail(new TestConfig([]));
-    $mail->task = 'mail';
-    $plugin = new shcp_sso();
-    $plugin->init();
     // Outside login the one startup hook is the session re-check (SC-webmail-sso-session-credential-bound),
-    // never the token-consuming one.
-    $startup = array_map(static fn (array $cb): string => $cb[1], $plugin->hooks['startup'] ?? []);
-    check($startup === ['check_sso_session'], 'outside the login task: only the session re-check at startup');
+    // never the token-consuming one, on every task an SSO session can reach: settings (identities,
+    // filters, the password form) and the address book matter as much as the mail view.
+    foreach (['mail', 'settings', 'addressbook', 'utils'] as $task) {
+        $mail = new rcmail(new TestConfig([]));
+        $mail->task = $task;
+        $plugin = new shcp_sso();
+        $plugin->init();
+        $startup = array_map(static fn (array $cb): string => $cb[1], $plugin->hooks['startup'] ?? []);
+        check($startup === ['check_sso_session'], "task $task: only the session re-check at startup");
+    }
     check(isset($plugin->hooks['unauthenticated'], $plugin->hooks['logout_after']), 'unauthenticated and logout_after on every task');
 
     // Roundcube's form is never shown: with no landing configured the browser goes to "/" on the
