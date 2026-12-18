@@ -97,6 +97,71 @@ try {
     unlink($runtime);
     rejected(fn() => wm_installed_version("$tmp/omit", $html5), 'a payload without installed.php is refused');
 
+    // composer.lock / composer.json: the records a scanner reads follow the substitution.
+    $lockEntry = fn(string $name, string $version, string $reference) => ['name' => $name, 'version' => $version,
+        'source' => ['type' => 'git', 'url' => "https://github.com/$name.git", 'reference' => $reference],
+        'dist' => ['type' => 'zip', 'url' => "https://api.github.com/repos/$name/zipball/$reference", 'reference' => $reference, 'shasum' => ''],
+        'require' => ['php' => '>=5.3'], 'type' => 'library', 'autoload' => ['psr-4' => ['X\\' => 'src']],
+        'time' => '2022-08-18T16:18:26+00:00', 'license' => ['MIT'], 'description' => 'Ünïcode/slash kept'];
+    $lockDoc = ['_readme' => ['x'], 'content-hash' => 'stale', 'packages' => [$lockEntry('masterminds/html5', '2.7.6', $old),
+        $lockEntry('masterminds/html5-extra', '2.7.6', str_repeat('9', 40))], 'packages-dev' => [], 'aliases' => [],
+        'stability-flags' => new stdClass(), 'platform' => new stdClass()];
+    $lockText = json_encode($lockDoc, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n";
+    $jsonText = "{\n    \"require\": {\n        \"php\": \">=7.3.0\",\n        \"masterminds/html5\": \"~2.7.0\",\n        \"masterminds/html5-extra\": \"~2.7.0\"\n    }\n}\n";
+    file_put_contents("$tmp/omit/composer.lock", $lockText);
+    file_put_contents("$tmp/omit/composer.json", $jsonText);
+    wm_composer_records("$tmp/omit", $html5);
+    $after = json_decode(file_get_contents("$tmp/omit/composer.lock"), true);
+    $want = $lockEntry('masterminds/html5', $html5['version'], $html5['reference']);
+    $want['time'] = $html5['time'];
+    $want['license'] = $html5['license'];
+    check($after['packages'][0] === $want, 'composer.lock names the substituted version, reference, time and licence');
+    $restored = $after;
+    $restored['packages'][0] = $lockDoc['packages'][0];
+    check(json_encode($restored, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n"
+        === str_replace(['"stability-flags": {}', '"platform": {}'], ['"stability-flags": []', '"platform": []'], $lockText),
+        'composer.lock changes only the substituted entry');
+    check(str_contains(file_get_contents("$tmp/omit/composer.lock"), '"stability-flags": {}')
+        && str_contains(file_get_contents("$tmp/omit/composer.lock"), 'Ünïcode/slash'),
+        'composer.lock keeps its empty objects, unicode and slashes as written');
+    [$major, $minor] = explode('.', $html5['version']);
+    check(file_get_contents("$tmp/omit/composer.json") === str_replace('"masterminds/html5": "~2.7.0"',
+        "\"masterminds/html5\": \"~$major.$minor.0\"", $jsonText), 'composer.json requires the substituted release, nothing else changes');
+    file_put_contents("$tmp/omit/composer.lock", $lockText);
+    file_put_contents("$tmp/omit/composer.json", $jsonText);
+    rejected(fn() => wm_composer_records("$tmp/omit", ['replaces' => '2.7.5'] + $html5), 'composer.lock refuses an unexpected upstream version');
+    rejected(fn() => wm_composer_records("$tmp/omit", ['package' => 'masterminds/absent'] + $html5), 'composer.lock refuses a package it does not list');
+    check(file_get_contents("$tmp/omit/composer.lock") === $lockText && file_get_contents("$tmp/omit/composer.json") === $jsonText,
+        'refused Composer record edits leave both files unchanged');
+    $socketLock = $lockDoc;
+    $socketLock['packages'][] = ['license' => ['PHP License']] + $lockEntry('pear/net_socket', $socket['replaces'], str_repeat('7', 40));
+    file_put_contents("$tmp/omit/composer.lock", json_encode($socketLock, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n");
+    wm_composer_records("$tmp/omit", $socket);
+    check(file_get_contents("$tmp/omit/composer.json") === $jsonText
+        && json_decode(file_get_contents("$tmp/omit/composer.lock"), true)['packages'][2]['version'] === $socket['version'],
+        'a package composer.json does not require directly changes only the lock');
+    check($socket['license'] !== ['PHP License']
+        && json_decode(file_get_contents("$tmp/omit/composer.lock"), true)['packages'][2]['license'] === $socket['license'],
+        'composer.lock takes the substitute licence in place of upstream\'s');
+    $twice = $lockDoc;
+    $twice['packages'][] = $lockDoc['packages'][0];
+    $twiceText = json_encode($twice, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n";
+    file_put_contents("$tmp/omit/composer.lock", $twiceText);
+    file_put_contents("$tmp/omit/composer.json", $jsonText);
+    rejected(fn() => wm_composer_records("$tmp/omit", $html5), 'composer.lock refuses a package it lists twice');
+    check(file_get_contents("$tmp/omit/composer.lock") === $twiceText, 'refused duplicate leaves composer.lock unchanged');
+    file_put_contents("$tmp/omit/composer.lock", $lockText);
+    $jsonTwice = str_replace('"masterminds/html5-extra": "~2.7.0"', '"masterminds/html5-extra": "~2.7.0"' . "\n    },\n    \"require-dev\": {\n        \"masterminds/html5\": \"~2.7.0\"", $jsonText);
+    foreach (['listed twice' => $jsonTwice, 'in a form the rewrite cannot find' => str_replace('"masterminds/html5": "~2.7.0"', '"masterminds/html5":"~2.7.0"', $jsonText)] as $case => $text) {
+        file_put_contents("$tmp/omit/composer.json", $text);
+        rejected(fn() => wm_composer_records("$tmp/omit", $html5), "composer.json refuses the package $case");
+        check(file_get_contents("$tmp/omit/composer.lock") === $lockText && file_get_contents("$tmp/omit/composer.json") === $text,
+            "refused composer.json ($case) leaves both files unchanged");
+    }
+    unlink("$tmp/omit/composer.lock");
+    rejected(fn() => wm_composer_records("$tmp/omit", $html5), 'a payload without composer.lock is refused');
+    unlink("$tmp/omit/composer.json");
+
     file_put_contents("$tmp/member", "deterministic bytes\n");
     $members = ['webmail-1.6.19-shcp.1/member' => "$tmp/member"];
     wm_write_source_archive("$tmp/one.tar.gz", $members, 1789776000);

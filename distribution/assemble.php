@@ -175,6 +175,56 @@ function wm_installed_version(string $payload, array $input): void
     }
 }
 
+/**
+ * The payload also ships the Composer records upstream built it from: composer.lock, and
+ * composer.json where it requires the package directly. Nothing loads by them (Roundcube
+ * reads the lock only for the plugin list on its About page), but a scanner does, so a
+ * substituted package must not keep reporting the version it replaced. Only the package's
+ * own lock entry and requirement change; the lock's content-hash stays as upstream shipped
+ * it, already stale in the complete tarball. Both files are checked before either is written.
+ */
+function wm_composer_records(string $payload, array $input): void
+{
+    $lockPath = "$payload/composer.lock";
+    $jsonPath = "$payload/composer.json";
+    $lockText = is_file($lockPath) ? file_get_contents($lockPath) : false;
+    $jsonText = is_file($jsonPath) ? file_get_contents($jsonPath) : false;
+    if ($lockText === false || $jsonText === false) {
+        throw new RuntimeException('Composer records are absent');
+    }
+    $lock = json_decode($lockText, false, 512, JSON_THROW_ON_ERROR);
+    $matches = array_keys(array_filter($lock->packages ?? [], fn($entry) => ($entry->name ?? null) === $input['package']));
+    if (count($matches) !== 1) {
+        throw new RuntimeException('composer.lock does not identify ' . $input['package']);
+    }
+    $entry = $lock->packages[$matches[0]];
+    if ($entry->version !== $input['replaces']) {
+        throw new RuntimeException('composer.lock does not identify ' . $input['package'] . '@' . $input['replaces']);
+    }
+    $entry->version = $input['version'];
+    $entry->dist->url = str_replace($entry->dist->reference, $input['reference'], $entry->dist->url);
+    $entry->source->reference = $entry->dist->reference = $input['reference'];
+    $entry->time = $input['time'];
+    $entry->license = $input['license'];
+
+    $pattern = '/(\n\s*' . preg_quote(json_encode($input['package'], JSON_UNESCAPED_SLASHES), '/') . ': )"[^"]*"/';
+    $direct = preg_match_all($pattern, $jsonText);
+    $declared = json_decode($jsonText, true, 512, JSON_THROW_ON_ERROR);
+    $required = isset($declared['require'][$input['package']]) || isset($declared['require-dev'][$input['package']]);
+    if ($direct > 1 || ($required && $direct !== 1)) {
+        throw new RuntimeException('composer.json does not name ' . $input['package'] . ' exactly once in the expected form');
+    }
+    if ($direct === 1) {
+        [$major, $minor] = explode('.', ltrim($input['version'], 'v'));
+        $jsonText = preg_replace($pattern, '${1}"~' . $major . '.' . $minor . '.0"', $jsonText);
+        json_decode($jsonText, false, 512, JSON_THROW_ON_ERROR);
+    }
+    $lockText = json_encode($lock, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) . "\n";
+    if (file_put_contents($lockPath, $lockText) === false || file_put_contents($jsonPath, $jsonText) === false) {
+        throw new RuntimeException('Cannot write Composer records');
+    }
+}
+
 function wm_substitute_package(string $inputs, string $output, string $payload, array $input): void
 {
     $target = "$payload/{$input['path']}";
@@ -191,6 +241,7 @@ function wm_substitute_package(string $inputs, string $output, string $payload, 
         return $entry;
     });
     wm_installed_version($payload, $input);
+    wm_composer_records($payload, $input);
     $scratch = "$output/substitute";
     wm_directory($scratch);
     wm_unpack("$inputs/{$input['file']}", $scratch, $input);
