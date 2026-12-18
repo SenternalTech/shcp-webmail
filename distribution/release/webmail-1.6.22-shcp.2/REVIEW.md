@@ -1,8 +1,9 @@
 # webmail-1.6.22-shcp.2 source lock — review notes
 
-NOT YET REVIEWED: the four entries below carry an empty `review`, so the source audit refuses this
-lock until the release authority (owner) approves them. The other 44 entries are byte-identical to
-the approved webmail-1.6.22-shcp.1 lock (sha256 `cd0ab166…588b`), with the same source, notice,
+REVIEWED: the release authority (owner) approved the four entries below on 2026-12-18. Their
+`review` reads "Approved by the release authority (owner), 2026-12-18: preferred source and notice
+pinned by sha256; licence expression as recorded in REVIEW.md." The other 44 entries are
+byte-identical to the approved webmail-1.6.22-shcp.1 lock (sha256 `cd0ab166…588b`), with the same source, notice,
 sha256 and review.
 
 This release is shcp-webmail#31–#36 at tag `webmail-1.6.22-shcp.2` (tag object `3806d607`, commit
@@ -66,4 +67,12 @@ PHP 8.5.13, git 2.47.3, curl 8.14.1, jq 1.7.
   (rc 0).
 - Unstubbed, the audit refuses: `Preferred-source and license review absent: masterminds/html5@2.13.0`.
   With one digest altered, it refuses: `Missing or modified source: masterminds/html5@2.13.0`.
+- `php distribution/test-distribution.php`: rc 0 (63 PASS, 0 FAIL).
+
+## Checked after review (2026-12-18)
+
+- The four review strings were filled in. Only those four `review` fields differ from the draft
+  lock (`9ae5a63b…86f4`).
+- With the reviewed lock, unstubbed, `source-audit.php PAYLOAD LOCK SOURCES OUT` accepts all 48
+  (rc 0).
 - `php distribution/test-distribution.php`: rc 0 (63 PASS, 0 FAIL).
