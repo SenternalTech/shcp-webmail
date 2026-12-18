@@ -146,6 +146,15 @@ jobs:
           php -r '$v = (require $argv[1])["versions"]["masterminds/html5"]; exit($v["pretty_version"] === $argv[2] ? 0 : 1);' \
             "$payload/vendor/composer/installed.php" "$version" \
             || { echo "installed.php does not name html5 $version" >&2; exit 1; }
+          for k in html5 net_socket; do
+            pkg=$(jq -er ".$k.package" distribution/inputs.json)
+            want=$(jq -er ".$k.version" distribution/inputs.json)
+            jq -e --arg p "$pkg" --arg v "$want" '[.packages[] | select(.name == $p) | .version] == [$v]' "$payload/composer.lock" >/dev/null \
+              || { echo "composer.lock does not name $pkg $want" >&2; exit 1; }
+          done
+          major_minor=$(cut -d. -f1,2 <<<"$version")
+          jq -e --arg c "~$major_minor.0" '.require["masterminds/html5"] == $c' "$payload/composer.json" >/dev/null \
+            || { echo "composer.json does not require html5 ~$major_minor.0" >&2; exit 1; }
           php -r 'require $argv[1] . "/vendor/autoload.php"; $h = new Masterminds\HTML5(["disable_html_ns" => true]);
             $d = $h->loadHTML("<p title=\"x\">ok</p>"); exit($d->getElementsByTagName("p")->length === 1 ? 0 : 1);' "$payload" \
             || { echo "the substituted html5 does not parse" >&2; exit 1; }
