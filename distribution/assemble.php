@@ -209,8 +209,10 @@ function wm_composer_records(string $payload, array $input): void
 
     $pattern = '/(\n\s*' . preg_quote(json_encode($input['package'], JSON_UNESCAPED_SLASHES), '/') . ': )"[^"]*"/';
     $direct = preg_match_all($pattern, $jsonText);
-    if ($direct > 1) {
-        throw new RuntimeException('composer.json requires ' . $input['package'] . ' more than once');
+    $declared = json_decode($jsonText, true, 512, JSON_THROW_ON_ERROR);
+    $required = isset($declared['require'][$input['package']]) || isset($declared['require-dev'][$input['package']]);
+    if ($direct > 1 || ($required && $direct !== 1)) {
+        throw new RuntimeException('composer.json does not name ' . $input['package'] . ' exactly once in the expected form');
     }
     if ($direct === 1) {
         [$major, $minor] = explode('.', ltrim($input['version'], 'v'));

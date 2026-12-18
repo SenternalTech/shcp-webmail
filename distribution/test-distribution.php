@@ -134,12 +134,30 @@ try {
     check(file_get_contents("$tmp/omit/composer.lock") === $lockText && file_get_contents("$tmp/omit/composer.json") === $jsonText,
         'refused Composer record edits leave both files unchanged');
     $socketLock = $lockDoc;
-    $socketLock['packages'][] = $lockEntry('pear/net_socket', $socket['replaces'], str_repeat('7', 40));
+    $socketLock['packages'][] = ['license' => ['PHP License']] + $lockEntry('pear/net_socket', $socket['replaces'], str_repeat('7', 40));
     file_put_contents("$tmp/omit/composer.lock", json_encode($socketLock, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n");
     wm_composer_records("$tmp/omit", $socket);
     check(file_get_contents("$tmp/omit/composer.json") === $jsonText
         && json_decode(file_get_contents("$tmp/omit/composer.lock"), true)['packages'][2]['version'] === $socket['version'],
         'a package composer.json does not require directly changes only the lock');
+    check($socket['license'] !== ['PHP License']
+        && json_decode(file_get_contents("$tmp/omit/composer.lock"), true)['packages'][2]['license'] === $socket['license'],
+        'composer.lock takes the substitute licence in place of upstream\'s');
+    $twice = $lockDoc;
+    $twice['packages'][] = $lockDoc['packages'][0];
+    $twiceText = json_encode($twice, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n";
+    file_put_contents("$tmp/omit/composer.lock", $twiceText);
+    file_put_contents("$tmp/omit/composer.json", $jsonText);
+    rejected(fn() => wm_composer_records("$tmp/omit", $html5), 'composer.lock refuses a package it lists twice');
+    check(file_get_contents("$tmp/omit/composer.lock") === $twiceText, 'refused duplicate leaves composer.lock unchanged');
+    file_put_contents("$tmp/omit/composer.lock", $lockText);
+    $jsonTwice = str_replace('"masterminds/html5-extra": "~2.7.0"', '"masterminds/html5-extra": "~2.7.0"' . "\n    },\n    \"require-dev\": {\n        \"masterminds/html5\": \"~2.7.0\"", $jsonText);
+    foreach (['listed twice' => $jsonTwice, 'in a form the rewrite cannot find' => str_replace('"masterminds/html5": "~2.7.0"', '"masterminds/html5":"~2.7.0"', $jsonText)] as $case => $text) {
+        file_put_contents("$tmp/omit/composer.json", $text);
+        rejected(fn() => wm_composer_records("$tmp/omit", $html5), "composer.json refuses the package $case");
+        check(file_get_contents("$tmp/omit/composer.lock") === $lockText && file_get_contents("$tmp/omit/composer.json") === $text,
+            "refused composer.json ($case) leaves both files unchanged");
+    }
     unlink("$tmp/omit/composer.lock");
     rejected(fn() => wm_composer_records("$tmp/omit", $html5), 'a payload without composer.lock is refused');
     unlink("$tmp/omit/composer.json");
