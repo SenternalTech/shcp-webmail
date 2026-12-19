@@ -200,6 +200,8 @@ try {
     $panel = 'https://panel.example.test';
     check($from($after, ['HTTP_SEC_FETCH_SITE' => 'same-site', 'HTTP_ORIGIN' => $panel]), 'after cutover: panel Origin, same-site accepted');
     check($from($after, ['HTTP_ORIGIN' => $panel]), 'after cutover: panel Origin, no Sec-Fetch-Site accepted');
+    // shcp-base#8449: the mail sign-in on mail.<domain> hands off to /webmail/ on its own origin.
+    check($from($after, ['HTTP_SEC_FETCH_SITE' => 'same-origin', 'HTTP_ORIGIN' => 'https://mail.customer.test']), 'the mail host\'s own sign-in (same-origin) accepted');
     $refused = [
         'sibling Origin' => ['HTTP_SEC_FETCH_SITE' => 'same-site', 'HTTP_ORIGIN' => 'https://shop.example.test'],
         'Origin null' => ['HTTP_SEC_FETCH_SITE' => 'same-site', 'HTTP_ORIGIN' => 'null'],
@@ -210,12 +212,17 @@ try {
         'panel Origin with a port' => ['HTTP_SEC_FETCH_SITE' => 'same-site', 'HTTP_ORIGIN' => $panel . ':8443'],
         'http panel Origin' => ['HTTP_SEC_FETCH_SITE' => 'same-site', 'HTTP_ORIGIN' => 'http://panel.example.test'],
         'panel suffix' => ['HTTP_SEC_FETCH_SITE' => 'same-site', 'HTTP_ORIGIN' => $panel . '.evil.test'],
+        'mail host Origin, same-site' => ['HTTP_SEC_FETCH_SITE' => 'same-site', 'HTTP_ORIGIN' => 'https://mail.customer.test'],
+        'mail host Origin, no Sec-Fetch-Site' => ['HTTP_ORIGIN' => 'https://mail.customer.test'],
+        'same-origin, Origin null' => ['HTTP_SEC_FETCH_SITE' => 'same-origin', 'HTTP_ORIGIN' => 'null'],
+        'same-origin, http Origin' => ['HTTP_SEC_FETCH_SITE' => 'same-origin', 'HTTP_ORIGIN' => 'http://mail.customer.test'],
     ];
     foreach ($refused as $case => $server) {
         check(!$from($after, $server), 'after cutover: refused, ' . $case);
     }
     foreach (['', 'panel.example.test', 'https://panel.example.test/', ['https://panel.example.test'], 'https://PANEL.example.test'] as $bad) {
         check(!$from(['shcp_sso_panel_origin' => $bad], ['HTTP_SEC_FETCH_SITE' => 'same-site', 'HTTP_ORIGIN' => $panel]), 'malformed panel origin refuses: ' . json_encode($bad));
+        check(!$from(['shcp_sso_panel_origin' => $bad], ['HTTP_SEC_FETCH_SITE' => 'same-origin', 'HTTP_ORIGIN' => 'https://mail.customer.test']), 'malformed panel origin refuses same-origin too: ' . json_encode($bad));
     }
     echo "PASS SHCP SSO hand-off origin\n";
 } finally {

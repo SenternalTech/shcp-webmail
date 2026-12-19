@@ -35,10 +35,30 @@ jobs:
       - name: shcp_sso plugin checks
         run: php tests/shcp-login-limit.php
 
-      # The panel mail landing redirect (shcp-master#3897): only the bare login GET
-      # moves, logout ends the landing, a malformed URL disables it.
-      - name: shcp_sso landing redirect checks
+      # Roundcube's own form is off (shcp-base#8449): no password sign-in, every
+      # session-less page goes to the mail sign-in, logout ends its session.
+      - name: shcp_sso sign-in redirect checks
         run: php tests/shcp-landing.php
+
+      # A browser with no Sec-Fetch-Site gets a click-through, not a dead end.
+      - name: shcp_sso click-through checks
+        run: php tests/shcp-click-through.php
+
+      # The hand-off nonce is reserved once across two processes and fails closed
+      # (SC-241, SC-569), on Roundcube's real cache_shared schema.
+      - name: shcp_sso nonce reservation checks
+        run: bash tests/shcp-sso/nonce.sh
+
+      # The plugin composes against the real rcube_plugin, declares no $task, ships MIT.
+      - name: shcp_sso composition checks
+        run: php tests/shcp-sso/composition.php
+
+      # Master-login proxy auth only for a validated SSO session (SC-676), the origin
+      # rules (SC-682), Ed25519-only tokens (installer#914), and the session re-check
+      # that ends an SSO session once its mailbox's credential changes
+      # (SC-webmail-sso-session-credential-bound), against a local TLS panel stub.
+      - name: shcp_sso master-proxy and session checks
+        run: bash tests/shcp-sso/master-proxy.sh
 
       # URLs and digests come from distribution/inputs.json, the same pin the
       # release build uses; assemble.php re-verifies the digests itself.
@@ -46,7 +66,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/inputs"
-          for k in roundcube carddav net_socket; do
+          for k in roundcube carddav net_socket html5; do
             file=$(jq -er ".$k.file" distribution/inputs.json)
             url=$(jq -er ".$k.url" distribution/inputs.json)
             curl -fsSL --retry 3 -o "$RUNNER_TEMP/inputs/$file" "$url"
@@ -108,3 +128,33 @@ jobs:
           if grep -q 'rtf-html-php' "$payload/vendor/composer/installed.json"; then
             echo "rtf-html-php still in Composer metadata" >&2; exit 1
           fi
+
+      # Security substitution: received HTML mail is parsed by the html5 release
+      # inputs.json names, never the advisory-affected one upstream vendors.
+      - name: Verify the html5 substitution
+        run: |
+          set -euo pipefail
+          payload="$RUNNER_TEMP/assembled/payload"
+          inventory="$RUNNER_TEMP/inventory.json"
+          version=$(jq -er '.html5.version' distribution/inputs.json)
+          replaced=$(jq -er '.html5.replaces' distribution/inputs.json)
+          jq -e --arg id "masterminds/html5@$version" 'has($id)' "$inventory" >/dev/null \
+            || { echo "html5 is not the substitute $version" >&2; exit 1; }
+          if jq -e --arg id "masterminds/html5@$replaced" 'has($id)' "$inventory" >/dev/null; then
+            echo "html5 $replaced still inventoried" >&2; exit 1
+          fi
+          php -r '$v = (require $argv[1])["versions"]["masterminds/html5"]; exit($v["pretty_version"] === $argv[2] ? 0 : 1);' \
+            "$payload/vendor/composer/installed.php" "$version" \
+            || { echo "installed.php does not name html5 $version" >&2; exit 1; }
+          for k in html5 net_socket; do
+            pkg=$(jq -er ".$k.package" distribution/inputs.json)
+            want=$(jq -er ".$k.version" distribution/inputs.json)
+            jq -e --arg p "$pkg" --arg v "$want" '[.packages[] | select(.name == $p) | .version] == [$v]' "$payload/composer.lock" >/dev/null \
+              || { echo "composer.lock does not name $pkg $want" >&2; exit 1; }
+          done
+          major_minor=$(cut -d. -f1,2 <<<"$version")
+          jq -e --arg c "~$major_minor.0" '.require["masterminds/html5"] == $c' "$payload/composer.json" >/dev/null \
+            || { echo "composer.json does not require html5 ~$major_minor.0" >&2; exit 1; }
+          php -r 'require $argv[1] . "/vendor/autoload.php"; $h = new Masterminds\HTML5(["disable_html_ns" => true]);
+            $d = $h->loadHTML("<p title=\"x\">ok</p>"); exit($d->getElementsByTagName("p")->length === 1 ? 0 : 1);' "$payload" \
+            || { echo "the substituted html5 does not parse" >&2; exit 1; }

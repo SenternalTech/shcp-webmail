@@ -29,12 +29,10 @@
  *   // browser serializes it (lower-case host, no default :443). When set, it
  *   // replaces both rules above.
  *   $config['shcp_sso_panel_origin'] = 'https://panel.example.com';
- *   // The panel's mail landing (shcp-master#3897). When set, a browser that opens
- *   // the login page with no Roundcube session is sent there, and Roundcube's own
- *   // logout sends it to the landing's signed-out page. The login POST, a GET
- *   // carrying _shcp_direct=1, and every other task are untouched, so a panel
- *   // outage never takes webmail down. Unset or null: nothing changes.
- *   $config['shcp_landing_url'] = 'https://panel.example.com/mail-account';
+ *   // Roundcube's own login form is off: no password sign-in is accepted,
+ *   // and a browser with no Roundcube session goes to the mailbox portal. Unset
+ *   // or null (the installer's default): "/" on the host that served webmail.
+ *   $config['shcp_landing_url'] = null;
  *
  * Token format: base64(json_payload).hex(ed25519_signature)
  * Payload: {"email": "user@domain.com", "exp": unix_timestamp, "nonce": "random_hex"}
@@ -57,15 +55,6 @@ class shcp_sso extends rcube_plugin
      * shcp-base RoundcubeSsoService::SIGNATURE_CONTEXT.
      */
     private const SIGNATURE_CONTEXT = 'shcp-webmail-sso-v1.';
-
-    /**
-     * Session cookie set by a GET carrying _shcp_direct=1: the person asked for
-     * Roundcube's own form, and a session timeout must not undo that. It only
-     * keeps a bare GET on the form; it never decides a logout, because anyone at a
-     * shared browser can set it, and an SSO login can follow it. Cleared by any
-     * logout.
-     */
-    private const DIRECT_COOKIE = 'shcp_direct';
 
     /**
      * In-request marker that this request passed SSO token validation.
@@ -103,6 +92,9 @@ class shcp_sso extends rcube_plugin
         $this->add_hook('managesieve_connect', [$this, 'inject_sieve_auth']);
         // Every failed login must leave a countable trace (see mark_login_failed).
         $this->add_hook('login_failed', [$this, 'mark_login_failed']);
+        // First, and it breaks the hook chain: no later handler (the limiter
+        // included) runs for a password sign-in.
+        $this->add_hook('authenticate', [$this, 'refuse_password_login']);
         $this->add_hook('authenticate', [$this, 'limit_login']);
         $this->add_hook('login_after', [$this, 'mark_login_success']);
 
@@ -112,105 +104,90 @@ class shcp_sso extends rcube_plugin
         // every other task.
         if (rcmail::get_instance()->task === 'login') {
             $this->add_hook('startup', [$this, 'check_sso_token']);
-            // After the token check: a token POST is consumed above, a bare GET
-            // of the form goes to the panel's landing when one is configured.
-            $this->add_hook('startup', [$this, 'redirect_to_landing']);
+        } else {
+            // SC-webmail-sso-session-credential-bound: an SSO session reconnects as the master user, so a
+            // mailbox password change never ends it on its own; ask the panel instead.
+            $this->add_hook('startup', [$this, 'check_sso_session']);
         }
+        // index.php runs this just before it would send the login page.
+        $this->add_hook('unauthenticated', [$this, 'send_to_sign_in']);
         $this->add_hook('logout_after', [$this, 'redirect_after_logout']);
     }
 
     /**
-     * A GET of the login page with no session goes to the panel's mail landing
-     * (shcp-master#3897, plan AD7/R9) when shcp_landing_url is set.
+     * Roundcube's own form is off: webmail opens only through the mailbox portal's
+     * signed hand-off, so the mailbox's two-step sign-in cannot be walked around.
+     * Every password sign-in is refused here, before Roundcube checks the password,
+     * whatever the output mode (page, framed or AJAX). The SSO login calls
+     * rcmail::login() itself and never runs this hook.
      *
-     * Only the plain document GET of the form moves. The login POST (action
-     * 'login'), the OAuth action, a request carrying _shcp_direct=1 (the
-     * landing's own escape when it is closed), AJAX and framed requests (which
-     * get Roundcube's session_error handling) and an authenticated session are
-     * untouched, so Roundcube's own form stays one query parameter away and a
-     * panel outage never takes webmail down.
+     * exec_hook() stops only on 'break', not 'abort': without it every later
+     * authenticate handler would still run and could hand back valid = true.
      */
-    public function redirect_to_landing(array $args): array
+    public function refuse_password_login(array $args): array
     {
-        $landing = $this->landing_url();
-        if ($landing === null) {
-            return $args;
-        }
-
-        $rcmail = rcmail::get_instance();
-        if (($args['task'] ?? $rcmail->task) !== 'login' || ($args['action'] ?? '') !== '') {
-            return $args;
-        }
-        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET' || !empty($rcmail->user->ID)) {
-            return $args;
-        }
-        // The escape is kept in a session cookie, because Roundcube's own session
-        // timeout sends the browser to ?_task=login&_err=session without the
-        // query: someone who asked for the form while the panel was closed must
-        // not be walked back to the closed panel by the timeout. A logout clears it.
-        if (rcube_utils::get_input_string('_shcp_direct', rcube_utils::INPUT_GET) === '1') {
-            rcube_utils::setcookie(self::DIRECT_COOKIE, '1', 0);
-
-            return $args;
-        }
-        if (rcube_utils::get_input_string('_remote', rcube_utils::INPUT_GET) !== ''
-            || rcube_utils::get_input_string('_framed', rcube_utils::INPUT_GET) !== '') {
-            return $args;
-        }
-        // A logout clicked in a tab whose Roundcube session had already expired
-        // arrives here as a session-less GET (set_task() forces 'login' with no
-        // user), never through logout_after. The person asked to sign out, so it
-        // ends the landing session too instead of walking them into a live one,
-        // direct mode or not (see redirect_after_logout).
-        if (rcube_utils::get_input_string('_task', rcube_utils::INPUT_GET) === 'logout') {
-            $this->clear_direct_cookie();
-            $rcmail->output->redirect($landing . '/webmail-signed-out', 0, true);
-            exit;
-        }
-        if (($_COOKIE[self::DIRECT_COOKIE] ?? '') === '1') {
-            return $args;
-        }
-
-        $rcmail->output->redirect($landing, 0, true);
-        exit;
+        return ['valid' => false, 'abort' => true, 'break' => true, 'pass' => ''] + $args;
     }
 
     /**
-     * Roundcube's logout ends the landing session too (plan AD10): the browser is
-     * sent to the landing's signed-out page, which invalidates it, so the next
-     * person at the browser is not walked back into a live landing by the
-     * redirect above. Nothing happens without shcp_landing_url.
+     * Instead of the login page: the mail sign-in. index.php runs this hook only
+     * when no user is signed in and it is about to send the form; AJAX and framed
+     * requests have already left with Roundcube's session_error, whose script
+     * reloads the top window here. There is no way back to the form.
      *
-     * Every logout goes there, direct mode included. The direct cookie says only
-     * that someone at this browser once asked for Roundcube's form, not that no
-     * landing session exists: an SSO login or a landing sign-in can follow it. A
-     * closed landing answers the signed-out page with a 302 to Roundcube's direct
-     * form (the panel's MailAccountGateListener), so a closed panel still ends on
-     * the form, with no loop.
+     * A logout clicked in a tab whose Roundcube session had already expired
+     * arrives here too (set_task() forces 'login' with no user), never through
+     * logout_after. The person asked to sign out, so it ends the sign-in's
+     * session as well (see redirect_after_logout).
+     */
+    public function send_to_sign_in(array $args): array
+    {
+        $target = rcube_utils::get_input_string('_task', rcube_utils::INPUT_GET) === 'logout'
+            ? $this->signed_out_url()
+            : ($this->landing_url() ?? '/');
+        $this->send_to($target);
+    }
+
+    /**
+     * Roundcube's logout ends the sign-in's session too (plan AD10): the browser
+     * is sent to its signed-out page, which invalidates it, so the next person at
+     * the browser is not walked back into a live session.
      */
     public function redirect_after_logout(array $args): array
     {
-        $landing = $this->landing_url();
-        if ($landing === null) {
-            return $args;
-        }
-        $this->clear_direct_cookie();
-
-        rcmail::get_instance()->output->redirect($landing . '/webmail-signed-out', 0, true);
-        exit;
+        $this->send_to($this->signed_out_url());
     }
 
-    private function clear_direct_cookie(): void
+    /**
+     * On the landing when one is configured, else on the host that served
+     * webmail: the mailbox portal's /mail-account/... on that mail host.
+     */
+    private function signed_out_url(): string
     {
-        if (isset($_COOKIE[self::DIRECT_COOKIE])) {
-            rcube_utils::setcookie(self::DIRECT_COOKIE, '', time() - 3600);
+        return ($this->landing_url() ?? '/mail-account') . '/webmail-signed-out';
+    }
+
+    /**
+     * A path is sent as is: Roundcube sits behind a proxy that rewrites the Host,
+     * so it cannot name the host the browser used, and rcmail::url() would turn
+     * the path into a Roundcube action. The browser resolves it against the host
+     * it asked.
+     */
+    private function send_to(string $url): never
+    {
+        $output = rcmail::get_instance()->output;
+        if (str_starts_with($url, 'https://')) {
+            $output->redirect($url, 0, true);
         }
+        http_response_code(302);
+        $output->header('Location: ' . $url);
+        exit;
     }
 
     /**
      * The configured landing, or null when unset. A value that is not a bare
-     * https URL (no query, no fragment, no userinfo) disables the redirect and is
-     * logged, rather than sending every visitor to a mistyped or non-TLS place.
+     * https URL (no query, no fragment, no userinfo) is logged and treated as
+     * unset, rather than sending every visitor to a mistyped or non-TLS place.
      */
     private function landing_url(): ?string
     {
@@ -221,7 +198,7 @@ class shcp_sso extends rcube_plugin
         if (!is_string($url) || !preg_match('#^https://[a-z0-9]([a-z0-9.-]*[a-z0-9])?(?::[0-9]{1,5})?(?:/[A-Za-z0-9._~/-]*)?\z#', $url)) {
             rcube::raise_error([
                 'code' => 500,
-                'message' => 'SSO: shcp_landing_url is not a plain https URL; landing redirect disabled',
+                'message' => 'SSO: shcp_landing_url is not a plain https URL; using the mail sign-in on this host',
             ], true, false);
             return null;
         }
@@ -355,7 +332,16 @@ class shcp_sso extends rcube_plugin
         // SC-682: refuse a token the browser did not submit from the
         // panel's own origin, and do it BEFORE validate_token(), so a refused
         // submission never reserves (burns) the nonce. See request_is_same_origin().
-        if (!$this->request_is_same_origin()) {
+        // A browser too old to say (no Sec-Fetch-Site) gets a click-through
+        // instead of a dead end; see handoff_verdict().
+        $verdict = $this->handoff_verdict();
+        if ($verdict === 'confirm') {
+            $pending = $this->validate_token($token, reserve: false);
+            if ($pending !== null) {
+                $this->show_click_through($token, $pending);
+            }
+        }
+        if ($verdict !== 'accept') {
             rcube::raise_error([
                 'code' => 403,
                 'message' => 'SSO: token submission rejected, request is not same-origin',
@@ -404,6 +390,12 @@ class shcp_sso extends rcube_plugin
             $rcmail->session->regenerate_id(false);
             $rcmail->session->set_auth_cookie();
 
+            // SC-webmail-sso-session-credential-bound: the token is the session's proof for check_sso_session().
+            $_SESSION['shcp_sso_token'] = $token;
+            $_SESSION['shcp_sso_checked_at'] = time();
+            $_SESSION['shcp_sso_misses'] = 0;
+            $_SESSION['shcp_sso_stamped'] = $this->token_stamped;
+
             // Record the login in the userlogins log (log_logins) like a form
             // login, so SSO sessions are not invisible to the operator.
             $rcmail->log_login();
@@ -424,7 +416,7 @@ class shcp_sso extends rcube_plugin
         // Login failed: disarm so no later hook in this request injects into a
         // non-SSO context.
         $this->sso_active = false;
-        unset($_SESSION['shcp_sso_active']);
+        unset($_SESSION['shcp_sso_active'], $_SESSION['shcp_sso_token']);
 
         rcube::raise_error([
             'code' => 403,
@@ -432,6 +424,174 @@ class shcp_sso extends rcube_plugin
         ], true, false);
 
         return $args;
+    }
+
+    /** How often an SSO session asks the panel whether its mailbox's credential still stands. */
+    private const SESSION_CHECK_INTERVAL = 60;
+
+    /** Checks in a row with no answer before the session ends anyway: fail closed, not open. */
+    private const SESSION_CHECK_MAX_MISSES = 3;
+
+    /** Whether the token validate_token() last accepted carries the panel's credential stamp (`st`). */
+    private bool $token_stamped = false;
+
+    private const SESSION_CHECK_ENDPOINT = 'https://127.0.0.1:4650/api/internal/mail/sso-session';
+    private const INTERNAL_TOKEN_FILE = '/etc/shcp-roundcube/internal-token';
+
+    /**
+     * startup hook on every task but login (SC-webmail-sso-session-credential-bound). An SSO session presents
+     * its own login token to the panel at most once a minute. 410 (password changed, owner moved, mailbox
+     * suspended or gone) ends the session at once; no answer ends it after SESSION_CHECK_MAX_MISSES checks.
+     * A session that did not come through SSO is never checked.
+     */
+    public function check_sso_session(array $args): array
+    {
+        if (empty($_SESSION['shcp_sso_active'])) {
+            return $args;
+        }
+        $token = $_SESSION['shcp_sso_token'] ?? null;
+        $now = time();
+        if (is_string($token) && $token !== ''
+            && $now - (int) ($_SESSION['shcp_sso_checked_at'] ?? 0) < self::SESSION_CHECK_INTERVAL) {
+            return $args;
+        }
+
+        // A session from before this check existed has no token: it is ended, once, at the next request.
+        $status = (is_string($token) && $token !== '') ? $this->ask_session_status($token) : 410;
+        $_SESSION['shcp_sso_checked_at'] = $now;
+        // 404 passes only a session whose token predates the check: its panel never stamped it, so it has no
+        // endpoint to ask (the plugin can update before the panel). A stamped token came from a panel that
+        // has the endpoint, so a 404 there (a routing regression, a proxy rule) is no answer: a miss.
+        if ($status === 200 || ($status === 404 && empty($_SESSION['shcp_sso_stamped']))) {
+            $_SESSION['shcp_sso_misses'] = 0;
+
+            return $args;
+        }
+        if ($status !== 410) {
+            $_SESSION['shcp_sso_misses'] = (int) ($_SESSION['shcp_sso_misses'] ?? 0) + 1;
+            if ($_SESSION['shcp_sso_misses'] < self::SESSION_CHECK_MAX_MISSES) {
+                return $args;
+            }
+        }
+
+        rcube::write_log('errors', 'SSO: webmail session ended: ' . ($status === 410 ? 'the mailbox credential changed or the mailbox is unavailable' : 'the panel did not confirm the session'));
+        $rcmail = rcmail::get_instance();
+        $this->sso_active = false;
+        $rcmail->kill_session();
+        $args['task'] = 'login';
+        $args['action'] = '';
+
+        return $args;
+    }
+
+    /** The HTTP status of the panel's answer, or 0 for none. One loopback request, bounded in time and size. */
+    protected function ask_session_status(string $token): int
+    {
+        $rcmail = rcmail::get_instance();
+        $secret = @file_get_contents((string) $rcmail->config->get('shcp_password_token_file', self::INTERNAL_TOKEN_FILE));
+        $secret = is_string($secret) ? trim($secret) : '';
+        if (!preg_match('/\A[\x21-\x7e]{16,512}\z/', $secret)) {
+            return 0;
+        }
+        $url = parse_url((string) $rcmail->config->get('shcp_sso_session_endpoint', self::SESSION_CHECK_ENDPOINT));
+        if (!is_array($url) || ($url['scheme'] ?? '') !== 'https' || empty($url['host'])
+            || preg_match('/[^A-Za-z0-9._:\[\]-]/', $url['host']) || preg_match('/[^\x21-\x7e]/', $url['path'] ?? '/')) {
+            return 0;
+        }
+        // The password driver's TLS rules, not a copy of them: the pinned anchor once the installer
+        // writes it, the unverified loopback call only until then (SC-904).
+        if (!class_exists('rcube_shcp_password', false)) {
+            $driver = __DIR__ . '/../shcp_password/shcp.php';
+            if (!is_readable($driver)) {
+                return 0;
+            }
+            require_once $driver;
+        }
+        $tls = rcube_shcp_password::tls_options($rcmail->config->get('shcp_password_cafile'),
+            $rcmail->config->get('shcp_password_peer_name'), $url['host'], 'ssl');
+        if ($tls === null) {
+            return 0;
+        }
+
+        $body = json_encode(['token' => $token], JSON_UNESCAPED_SLASHES);
+        $fp = @stream_socket_client('ssl://' . $url['host'] . ':' . ($url['port'] ?? 443), $errno, $errstr, 3,
+            STREAM_CLIENT_CONNECT, stream_context_create(['ssl' => $tls]));
+        if (!is_resource($fp)) {
+            return 0;
+        }
+        stream_set_timeout($fp, 3);
+        fwrite($fp, 'POST ' . ($url['path'] ?? '/') . " HTTP/1.0\r\n"
+            . 'Host: ' . $url['host'] . "\r\n"
+            . "Content-Type: application/json\r\n"
+            . 'Content-Length: ' . strlen((string) $body) . "\r\n"
+            . 'X-Internal-Token: ' . $secret . "\r\n"
+            . "Connection: close\r\n\r\n" . $body);
+        $line = fgets($fp, 256);
+        fclose($fp);
+
+        return (is_string($line) && preg_match('#\AHTTP/1\.[01] (\d{3}) #', $line, $m)) ? (int) $m[1] : 0;
+    }
+
+    /**
+     * 'accept', 'refuse', or 'confirm' (show the click-through).
+     *
+     * A browser that sends no Sec-Fetch-Site (Safari before 16.4) cannot show
+     * that a hand-off from the mailbox portal on its mail host is same-origin, and
+     * its Origin is neither the panel's nor a listed panel host. Rather than a
+     * dead end it gets a click-through, as the panel does for a GET it did not
+     * send (shcp-base #7811): a page naming the mailbox, whose button re-posts
+     * the token with Roundcube's own session-bound request token. Another site
+     * can neither read that token nor press the button, so the login-CSRF this
+     * check exists for still needs the person to choose to open that mailbox.
+     * A browser that sends Sec-Fetch-Site never gets here.
+     */
+    private function handoff_verdict(): string
+    {
+        if ($this->request_is_same_origin()) {
+            return 'accept';
+        }
+        $site = $_SERVER['HTTP_SEC_FETCH_SITE'] ?? null;
+        if (is_string($site) && $site !== '') {
+            return 'refuse';
+        }
+        if (rcube_utils::get_input_string('_shcp_continue', rcube_utils::INPUT_POST) === '1'
+            && rcmail::get_instance()->check_request(rcube_utils::INPUT_POST)) {
+            return 'accept';
+        }
+
+        return 'confirm';
+    }
+
+    private function show_click_through(string $token, string $email): never
+    {
+        // Not framable (no clickjacked press), not cached (it carries the token).
+        header('Content-Type: text/html; charset=UTF-8');
+        header('Cache-Control: no-store');
+        header('X-Frame-Options: DENY');
+        header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'");
+        header('Referrer-Policy: no-referrer');
+        echo $this->click_through_page($token, $email);
+        exit;
+    }
+
+    /** The button posts back to the URL that was asked (action=""), with Roundcube's request token. */
+    private function click_through_page(string $token, string $email): string
+    {
+        $rcmail = rcmail::get_instance();
+        $h = static fn (string $v): string => htmlspecialchars($v, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $product = $h((string) ($rcmail->config->get('product_name') ?: 'Webmail'));
+
+        return '<!DOCTYPE html><html><head><meta charset="utf-8">'
+            . '<meta name="viewport" content="width=device-width, initial-scale=1"><title>' . $product . '</title>'
+            . '<style>body{font-family:sans-serif;max-width:28rem;margin:4rem auto;padding:0 1rem}button{padding:.6rem 1.4rem}</style>'
+            . '</head><body><h1>' . $product . '</h1>'
+            . '<p>' . $h($rcmail->gettext('email')) . ': <strong>' . $h($email) . '</strong></p>'
+            . '<form method="post" action="">'
+            . '<input type="hidden" name="_sso_token" value="' . $h($token) . '">'
+            . '<input type="hidden" name="_token" value="' . $h($rcmail->get_request_token()) . '">'
+            . '<input type="hidden" name="_shcp_continue" value="1">'
+            . '<button type="submit">' . $h($rcmail->gettext('continue')) . '</button>'
+            . '</form></body></html>';
     }
 
     /**
@@ -517,6 +677,10 @@ class shcp_sso extends rcube_plugin
      * on a sibling host is same-site too, so the Origin match is what refuses
      * it. A missing Origin and the opaque "null" a cross-origin redirect leaves
      * are refused. Every browser sends Origin on a cross-origin POST.
+     *
+     * The other sender is the mailbox portal on the same mail host (mail.<domain>
+     * or the webmail tool host): same-origin with an https Origin, which only a
+     * page on that origin can earn (the host itself cannot be compared here).
      */
     private function request_is_from_panel(mixed $panel): bool
     {
@@ -525,11 +689,13 @@ class shcp_sso extends rcube_plugin
         }
 
         $site = $_SERVER['HTTP_SEC_FETCH_SITE'] ?? null;
+        $origin = $_SERVER['HTTP_ORIGIN'] ?? null;
+        if ($site === 'same-origin' && is_string($origin) && preg_match('#\Ahttps://[a-z0-9.\-]+(:[0-9]{1,5})?\z#D', $origin)) {
+            return true;
+        }
         if (is_string($site) && $site !== '' && $site !== 'same-origin' && $site !== 'same-site') {
             return false;
         }
-
-        $origin = $_SERVER['HTTP_ORIGIN'] ?? null;
 
         return is_string($origin) && $origin === $panel;
     }
@@ -684,7 +850,7 @@ class shcp_sso extends rcube_plugin
      * verify. There is deliberately no other way in: no shared secret, no HMAC
      * fallback. Anyone who reads this config can check a token but never make one.
      */
-    private function validate_token(string $token): ?string
+    private function validate_token(string $token, bool $reserve = true): ?string
     {
         $rcmail = rcmail::get_instance();
 
@@ -782,9 +948,15 @@ class shcp_sso extends rcube_plugin
         // flock — lets two PHP processes accept the same token before either cache
         // record reaches cache_shared. The table's cache_key primary key is the lock:
         // exactly one concurrent INSERT can affect a row.
+        // Without $reserve (the click-through): checked, not spent, so its button can still use it.
+        if (!$reserve) {
+            return $email;
+        }
         if (!$this->reserve_nonce($data['nonce'], (int) $data['exp'])) {
             return null;
         }
+        // Only a panel that has the session check stamps its tokens (shcp-base#7509).
+        $this->token_stamped = is_string($data['st'] ?? null) && $data['st'] !== '';
 
         // Optional child capability is independently verified/redeemed by the panel; never read it from POST directly.
         $this->dav_ticket = isset($data['dav_ticket']) && is_string($data['dav_ticket']) && strlen($data['dav_ticket']) <= 8192 ? $data['dav_ticket'] : null;

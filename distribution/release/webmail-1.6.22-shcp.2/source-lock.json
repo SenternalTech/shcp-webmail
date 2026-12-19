@@ -181,21 +181,21 @@
                 "sha256": "6748d0268a176f839bfa1031724f9ce0963acbdadc71e503c2c3e9b59c8fcd68"
             }
         },
-        "guzzlehttp/guzzle@7.16.1": {
+        "guzzlehttp/guzzle@7.10.0": {
             "declared_licenses": [
                 "MIT"
             ],
             "license_expression": "MIT",
-            "review": "Approved by the release authority (owner), 2026-12-12: preferred source and notice pinned by sha256; licence expression as recorded in REVIEW.md.",
+            "review": "Approved by the release authority (owner), 2026-10-01: preferred source and notice pinned by sha256; licence expression as recorded in REVIEW.md.",
             "preferred_source": true,
             "source": {
-                "file": "guzzlehttp-guzzle-7.16.1-src.tar.gz",
-                "url": "https://github.com/guzzle/guzzle/archive/81755d989b3007ca7f88a069857553cd08e7dc2e.tar.gz",
-                "sha256": "0ecb1f8b4784551b618ab06774bd3506f1e77e67ef827b22b0013d819b695a7e"
+                "file": "guzzlehttp-guzzle-7.10.0-src.tar.gz",
+                "url": "https://github.com/guzzle/guzzle/archive/b51ac707cfa420b7bfd4e4d5e510ba8008e822b4.tar.gz",
+                "sha256": "6193bb037b0c043673d77367aeaf2464b9546b01b69432eac5620145426e2041"
             },
             "notice": {
-                "file": "guzzlehttp-guzzle-7.16.1-LICENSE",
-                "url": "https://raw.githubusercontent.com/guzzle/guzzle/81755d989b3007ca7f88a069857553cd08e7dc2e/LICENSE",
+                "file": "guzzlehttp-guzzle-7.10.0-LICENSE",
+                "url": "https://raw.githubusercontent.com/guzzle/guzzle/b51ac707cfa420b7bfd4e4d5e510ba8008e822b4/LICENSE",
                 "sha256": "1090e16630dfd10d5f79be2fb68c4f2f0b168cc34fae57eca7150f735078332d"
             }
         },
@@ -217,21 +217,21 @@
                 "sha256": "1090e16630dfd10d5f79be2fb68c4f2f0b168cc34fae57eca7150f735078332d"
             }
         },
-        "guzzlehttp/promises@2.6.0": {
+        "guzzlehttp/promises@2.3.0": {
             "declared_licenses": [
                 "MIT"
             ],
             "license_expression": "MIT",
-            "review": "Approved by the release authority (owner), 2026-11-27: preferred source and notice pinned by sha256; licence expression as recorded in REVIEW.md.",
+            "review": "Approved by the release authority (owner), 2026-10-01: preferred source and notice pinned by sha256; licence expression as recorded in REVIEW.md.",
             "preferred_source": true,
             "source": {
-                "file": "guzzlehttp-promises-2.6.0-src.tar.gz",
-                "url": "https://github.com/guzzle/promises/archive/3d88c829bd5f13d13847b39067dbf09a60af2154.tar.gz",
-                "sha256": "2b98a0d8c4f4a73e8c5c29d6ccfa625dd0694ffaa023ae00b77beeaa3e94eb72"
+                "file": "guzzlehttp-promises-2.3.0-src.tar.gz",
+                "url": "https://github.com/guzzle/promises/archive/481557b130ef3790cf82b713667b43030dc9c957.tar.gz",
+                "sha256": "69f8615e1f89a1ae9a605b40b52fbbd7026e125598f040f19f9e68301b698df7"
             },
             "notice": {
-                "file": "guzzlehttp-promises-2.6.0-LICENSE",
-                "url": "https://raw.githubusercontent.com/guzzle/promises/3d88c829bd5f13d13847b39067dbf09a60af2154/LICENSE",
+                "file": "guzzlehttp-promises-2.3.0-LICENSE",
+                "url": "https://raw.githubusercontent.com/guzzle/promises/481557b130ef3790cf82b713667b43030dc9c957/LICENSE",
                 "sha256": "098313b3908e2a799731aa3816386fe33af0bef21dbe6acc75e7c98958ec89ed"
             }
         },
@@ -253,24 +253,6 @@
                 "sha256": "098313b3908e2a799731aa3816386fe33af0bef21dbe6acc75e7c98958ec89ed"
             }
         },
-        "guzzlehttp/psr7@2.13.2": {
-            "declared_licenses": [
-                "MIT"
-            ],
-            "license_expression": "MIT",
-            "review": "Approved by the release authority (owner), 2026-11-27: preferred source and notice pinned by sha256; licence expression as recorded in REVIEW.md.",
-            "preferred_source": true,
-            "source": {
-                "file": "guzzlehttp-psr7-2.13.2-src.tar.gz",
-                "url": "https://github.com/guzzle/psr7/archive/adee536f95101929f262b8c59e8a61472f347d58.tar.gz",
-                "sha256": "8f10bb188a7329f1e227bab07cd37fd924fd720efe247740a649e5411c6158af"
-            },
-            "notice": {
-                "file": "guzzlehttp-psr7-2.13.2-LICENSE",
-                "url": "https://raw.githubusercontent.com/guzzle/psr7/adee536f95101929f262b8c59e8a61472f347d58/LICENSE",
-                "sha256": "709437fdecfeb9f22f71d0c144eb4d11938b99a7665f650e6f49fb9dcbfcce84"
-            }
-        },
         "guzzlehttp/psr7@2.13.6": {
             "declared_licenses": [
                 "MIT"
@@ -286,6 +268,24 @@
             "notice": {
                 "file": "guzzlehttp-psr7-2.13.6-LICENSE",
                 "url": "https://raw.githubusercontent.com/guzzle/psr7/2bd3dccf56e99cdacf74b1ad5e06a08a5a7739f2/LICENSE",
+                "sha256": "709437fdecfeb9f22f71d0c144eb4d11938b99a7665f650e6f49fb9dcbfcce84"
+            }
+        },
+        "guzzlehttp/psr7@2.9.0": {
+            "declared_licenses": [
+                "MIT"
+            ],
+            "license_expression": "MIT",
+            "review": "Approved by the release authority (owner), 2026-10-01: preferred source and notice pinned by sha256; licence expression as recorded in REVIEW.md.",
+            "preferred_source": true,
+            "source": {
+                "file": "guzzlehttp-psr7-2.9.0-src.tar.gz",
+                "url": "https://github.com/guzzle/psr7/archive/7d0ed42f28e42d61352a7a79de682e5e67fec884.tar.gz",
+                "sha256": "1e8ae9ab4f9b136333830a0ba4269bff7824d1d598890c65139fd5b7f7a462a2"
+            },
+            "notice": {
+                "file": "guzzlehttp-psr7-2.9.0-LICENSE",
+                "url": "https://raw.githubusercontent.com/guzzle/psr7/7d0ed42f28e42d61352a7a79de682e5e67fec884/LICENSE",
                 "sha256": "709437fdecfeb9f22f71d0c144eb4d11938b99a7665f650e6f49fb9dcbfcce84"
             }
         },
@@ -307,21 +307,21 @@
                 "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
             }
         },
-        "masterminds/html5@2.7.6": {
+        "masterminds/html5@2.13.0": {
             "declared_licenses": [
                 "MIT"
             ],
             "license_expression": "MIT",
-            "review": "Approved by the release authority (owner), 2026-10-01: preferred source and notice pinned by sha256; licence expression as recorded in REVIEW.md.",
+            "review": "Approved by the release authority (owner), 2026-12-18: preferred source and notice pinned by sha256; licence expression as recorded in REVIEW.md.",
             "preferred_source": true,
             "source": {
-                "file": "masterminds-html5-2.7.6-src.tar.gz",
-                "url": "https://github.com/Masterminds/html5-php/archive/897eb517a343a2281f11bc5556d6548db7d93947.tar.gz",
-                "sha256": "cbc2ab8327b0941d6af93dffc64844381fdd25a4ac3b0caea5bf1cea6a59f228"
+                "file": "masterminds-html5-2.13.0-src.tar.gz",
+                "url": "https://github.com/Masterminds/html5-php/archive/a0d4fa584963d60c6abef6606e1f11ad91df07fd.tar.gz",
+                "sha256": "f7ea3f3bbdbec78396a9a63717ceb7d75b29369079c7f3ac64fc432f7f57441b"
             },
             "notice": {
-                "file": "masterminds-html5-2.7.6-LICENSE.txt",
-                "url": "https://raw.githubusercontent.com/Masterminds/html5-php/897eb517a343a2281f11bc5556d6548db7d93947/LICENSE.txt",
+                "file": "masterminds-html5-2.13.0-LICENSE.txt",
+                "url": "https://raw.githubusercontent.com/Masterminds/html5-php/a0d4fa584963d60c6abef6606e1f11ad91df07fd/LICENSE.txt",
                 "sha256": "fef48d3bbf037920a4f52ade06733b18ce31217a5847447a348dfef2e2e196cb"
             }
         },
@@ -343,39 +343,39 @@
                 "sha256": "c87e3e73f8b1edeffe078e8e800f460de5206120c47426f444de54408bcefa60"
             }
         },
-        "mstilkerich/carddavclient@v1.5.1": {
+        "mstilkerich/carddavclient@v1.4.2": {
             "declared_licenses": [
                 "MIT"
             ],
             "license_expression": "MIT",
-            "review": "Approved by the release authority (owner), 2026-12-12: preferred source and notice pinned by sha256; licence expression as recorded in REVIEW.md.",
+            "review": "Approved by the release authority (owner), 2026-10-01: preferred source and notice pinned by sha256; licence expression as recorded in REVIEW.md.",
             "preferred_source": true,
             "source": {
-                "file": "mstilkerich-carddavclient-v1.5.1-src.tar.gz",
-                "url": "https://github.com/mstilkerich/carddavclient/archive/13b4007f7d8ef147f7675ba547c3221ee091b5bf.tar.gz",
-                "sha256": "41cd770a40e46d0ad706cd0a35c527cf1e0065245bb8e98c3bf04914550dace2"
+                "file": "mstilkerich-carddavclient-v1.4.2-src.tar.gz",
+                "url": "https://github.com/mstilkerich/carddavclient/archive/f1e06156dc1d0f49b990404422ceeed005dca249.tar.gz",
+                "sha256": "5366373611a64803c91a45c52211e8a62587ca11154e882e224206b747913b33"
             },
             "notice": {
-                "file": "mstilkerich-carddavclient-v1.5.1-COPYING",
-                "url": "https://raw.githubusercontent.com/mstilkerich/carddavclient/13b4007f7d8ef147f7675ba547c3221ee091b5bf/COPYING",
+                "file": "mstilkerich-carddavclient-v1.4.2-COPYING",
+                "url": "https://raw.githubusercontent.com/mstilkerich/carddavclient/f1e06156dc1d0f49b990404422ceeed005dca249/COPYING",
                 "sha256": "45d0d569e531fa61837ef5dd26878237d0af93962207e5b231b1e43c7ac25fe8"
             }
         },
-        "mstilkerich/rcmcarddav@5.1.5": {
+        "mstilkerich/rcmcarddav@5.1.3": {
             "declared_licenses": [
                 "GPL-2.0-or-later"
             ],
             "license_expression": "GPL-2.0-or-later",
-            "review": "Approved by the release authority (owner), 2026-12-12: preferred source and notice pinned by sha256; licence expression as recorded in REVIEW.md.",
+            "review": "Approved by the release authority (owner), 2026-10-01: preferred source and notice pinned by sha256; licence expression as recorded in REVIEW.md.",
             "preferred_source": true,
             "source": {
-                "file": "mstilkerich-rcmcarddav-5.1.5-src.tar.gz",
-                "url": "https://github.com/mstilkerich/rcmcarddav/archive/125adb9efa01a2d69147bec251460fcd37a6e078.tar.gz",
-                "sha256": "40edfaa4bd4439f5743f37fe15a6c7d14c74b724095e1b333b7e9da42d7785c2"
+                "file": "mstilkerich-rcmcarddav-5.1.3-src.tar.gz",
+                "url": "https://github.com/mstilkerich/rcmcarddav/archive/1cebb53dac049a5184f83cfe149e070f500509a6.tar.gz",
+                "sha256": "7e001a80b869d9dcd0270520d257e03eb6926cda446089b9b7cd50b29c962742"
             },
             "notice": {
-                "file": "mstilkerich-rcmcarddav-5.1.5-LICENSE",
-                "url": "https://raw.githubusercontent.com/mstilkerich/rcmcarddav/125adb9efa01a2d69147bec251460fcd37a6e078/LICENSE",
+                "file": "mstilkerich-rcmcarddav-5.1.3-LICENSE",
+                "url": "https://raw.githubusercontent.com/mstilkerich/rcmcarddav/1cebb53dac049a5184f83cfe149e070f500509a6/LICENSE",
                 "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643"
             }
         },
@@ -739,21 +739,21 @@
                 "sha256": "bbf65dcefeabb404ad579fb3c17055070a26bfb094c6647dd4035e23e8effd2a"
             }
         },
-        "sabre/vobject@4.6.1": {
+        "sabre/vobject@4.5.8": {
             "declared_licenses": [
                 "BSD-3-Clause"
             ],
             "license_expression": "BSD-3-Clause",
-            "review": "Approved by the release authority (owner), 2026-12-12: preferred source and notice pinned by sha256; licence expression as recorded in REVIEW.md.",
+            "review": "Approved by the release authority (owner), 2026-10-01: preferred source and notice pinned by sha256; licence expression as recorded in REVIEW.md.",
             "preferred_source": true,
             "source": {
-                "file": "sabre-vobject-4.6.1-src.tar.gz",
-                "url": "https://github.com/sabre-io/vobject/archive/63613f6c53a0a2bddfe22caba0d052e6c59f7d0e.tar.gz",
-                "sha256": "70c8ada9da9a9bcf367a79f5dc0a1f236658fc9c34bffa72414d3d0ad14b1727"
+                "file": "sabre-vobject-4.5.8-src.tar.gz",
+                "url": "https://github.com/sabre-io/vobject/archive/d554eb24d64232922e1eab5896cc2f84b3b9ffb1.tar.gz",
+                "sha256": "baa18d7c6b1fde9a95a1553abf6e7ceb56eaaeadbd931514c4e36f49a6459920"
             },
             "notice": {
-                "file": "sabre-vobject-4.6.1-LICENSE",
-                "url": "https://raw.githubusercontent.com/sabre-io/vobject/63613f6c53a0a2bddfe22caba0d052e6c59f7d0e/LICENSE",
+                "file": "sabre-vobject-4.5.8-LICENSE",
+                "url": "https://raw.githubusercontent.com/sabre-io/vobject/d554eb24d64232922e1eab5896cc2f84b3b9ffb1/LICENSE",
                 "sha256": "9202ae75b7612024aa44fefb6ae9c8966a79946a3b64899ae42d931b58e09050"
             }
         },
@@ -780,16 +780,16 @@
                 "MIT"
             ],
             "license_expression": "MIT",
-            "review": "",
+            "review": "Approved by the release authority (owner), 2026-12-18: preferred source and notice pinned by sha256; licence expression as recorded in REVIEW.md.",
             "preferred_source": true,
             "source": {
-                "file": "shcp-webmail-5ec962839188-src.tar.gz",
-                "url": "https://github.com/SenternalTech/shcp-webmail/archive/5ec962839188dcd7d55374f3f628f7e72da89ace.tar.gz",
-                "sha256": "c0d77d402f6da2d1efad2ca336203d2101ac2a9ee4e9c20259e743b7d3393143"
+                "file": "shcp-webmail-7269b4dfb947-src.tar.gz",
+                "url": "https://github.com/SenternalTech/shcp-webmail/archive/7269b4dfb947c58495a24d2c04bfd194393e5dcc.tar.gz",
+                "sha256": "d31da3ddbfe64aebf926515eb75030c0fe639e698d2de18020ab54cf611d30cf"
             },
             "notice": {
                 "file": "shcp-shcp_dav-1-LICENSE",
-                "url": "https://raw.githubusercontent.com/SenternalTech/shcp-webmail/5ec962839188dcd7d55374f3f628f7e72da89ace/plugins/shcp_dav/LICENSE",
+                "url": "https://raw.githubusercontent.com/SenternalTech/shcp-webmail/7269b4dfb947c58495a24d2c04bfd194393e5dcc/plugins/shcp_dav/LICENSE",
                 "sha256": "b922ddf8f96c70741ed85a7be36630539de46d1a4724daf7e2e2db37840afd7c"
             }
         },
@@ -798,16 +798,16 @@
                 "MIT"
             ],
             "license_expression": "MIT",
-            "review": "",
+            "review": "Approved by the release authority (owner), 2026-12-18: preferred source and notice pinned by sha256; licence expression as recorded in REVIEW.md.",
             "preferred_source": true,
             "source": {
-                "file": "shcp-webmail-5ec962839188-src.tar.gz",
-                "url": "https://github.com/SenternalTech/shcp-webmail/archive/5ec962839188dcd7d55374f3f628f7e72da89ace.tar.gz",
-                "sha256": "c0d77d402f6da2d1efad2ca336203d2101ac2a9ee4e9c20259e743b7d3393143"
+                "file": "shcp-webmail-7269b4dfb947-src.tar.gz",
+                "url": "https://github.com/SenternalTech/shcp-webmail/archive/7269b4dfb947c58495a24d2c04bfd194393e5dcc.tar.gz",
+                "sha256": "d31da3ddbfe64aebf926515eb75030c0fe639e698d2de18020ab54cf611d30cf"
             },
             "notice": {
                 "file": "shcp-shcp_password-1-LICENSE",
-                "url": "https://raw.githubusercontent.com/SenternalTech/shcp-webmail/5ec962839188dcd7d55374f3f628f7e72da89ace/plugins/shcp_password/LICENSE",
+                "url": "https://raw.githubusercontent.com/SenternalTech/shcp-webmail/7269b4dfb947c58495a24d2c04bfd194393e5dcc/plugins/shcp_password/LICENSE",
                 "sha256": "aa3ca4087d5dc1de5704f03500749a1e43abb26ac6168784ac3ebcf994c28217"
             }
         },
@@ -816,16 +816,16 @@
                 "MIT"
             ],
             "license_expression": "MIT",
-            "review": "",
+            "review": "Approved by the release authority (owner), 2026-12-18: preferred source and notice pinned by sha256; licence expression as recorded in REVIEW.md.",
             "preferred_source": true,
             "source": {
-                "file": "shcp-webmail-5ec962839188-src.tar.gz",
-                "url": "https://github.com/SenternalTech/shcp-webmail/archive/5ec962839188dcd7d55374f3f628f7e72da89ace.tar.gz",
-                "sha256": "c0d77d402f6da2d1efad2ca336203d2101ac2a9ee4e9c20259e743b7d3393143"
+                "file": "shcp-webmail-7269b4dfb947-src.tar.gz",
+                "url": "https://github.com/SenternalTech/shcp-webmail/archive/7269b4dfb947c58495a24d2c04bfd194393e5dcc.tar.gz",
+                "sha256": "d31da3ddbfe64aebf926515eb75030c0fe639e698d2de18020ab54cf611d30cf"
             },
             "notice": {
                 "file": "shcp-shcp_sso-1-LICENSE",
-                "url": "https://raw.githubusercontent.com/SenternalTech/shcp-webmail/5ec962839188dcd7d55374f3f628f7e72da89ace/plugins/shcp_sso/LICENSE",
+                "url": "https://raw.githubusercontent.com/SenternalTech/shcp-webmail/7269b4dfb947c58495a24d2c04bfd194393e5dcc/plugins/shcp_sso/LICENSE",
                 "sha256": "dd1823c43673ef8898f7f75910604d8cc50f6434c6dc3d90d16fcbffed66a566"
             }
         },
