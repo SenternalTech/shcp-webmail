@@ -227,7 +227,7 @@ try {
     $lock = wm_json(__DIR__ . '/inputs.json');
     $series = wm_patch_series(__DIR__ . '/patches/series', $lock);
     check(in_array(['.', 'elastic-viewport-allow-zoom.patch'], $series, true), 'the elastic viewport patch applies to the Roundcube tree');
-    check(in_array(['plugins/carddav', 'rcmcarddav-5.1.3-shcp.patch'], $series, true), 'the CardDAV patch still applies in its plugin');
+    check(in_array(['plugins/carddav', 'rcmcarddav-5.1.5-shcp.patch'], $series, true), 'the CardDAV patch still applies in its plugin');
     foreach ($series as [$target, $patch]) {
         check(is_file(__DIR__ . "/patches/$patch"), "series names an existing patch: $patch");
     }
