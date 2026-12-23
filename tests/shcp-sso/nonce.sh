@@ -117,12 +117,15 @@ fi
 entry="$(awk '/function check_sso_token\(/,/^    }$/' "${PLUGIN}")"
 confirm="$(awk '/=== .confirm.\) \{$/,/^        }$/' <<<"${entry}")"
 # shellcheck disable=SC2016 # literal PHP source, not shell expansions
-if [[ "$(grep -cF '$this->validate_token(' <<<"${entry}")" -eq 2 ]] \
+refused="$(awk '/!== .accept.\) \{$/,/^        }$/' <<<"${entry}")"
+# shellcheck disable=SC2016 # literal PHP source, not shell expansions
+if [[ "$(grep -cF '$this->validate_token(' <<<"${entry}")" -eq 3 ]] \
     && grep -qxF '        $email = $this->validate_token($token);' <<<"${entry}" \
-    && grep -qF 'validate_token($token, reserve: false)' <<<"${confirm}"; then
-    pass 'check_sso_token spends the nonce on accept and peeks only on the click-through'
+    && grep -qF 'validate_token($token, reserve: false)' <<<"${confirm}" \
+    && grep -qF 'validate_token($token, reserve: false)' <<<"${refused}"; then
+    pass 'check_sso_token spends the nonce on accept and only peeks on the click-through and on a refusal'
 else
-    fail 'check_sso_token no longer spends on accept, or peeks outside the click-through branch'
+    fail 'check_sso_token no longer spends on accept, or peeks outside the click-through and refusal branches'
 fi
 
 # Roundcube names its PostgreSQL provider "postgres". Exercise that exact

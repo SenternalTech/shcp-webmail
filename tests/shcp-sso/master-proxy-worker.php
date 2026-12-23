@@ -477,7 +477,8 @@ if ($mode === 'mint') {
         'email' => $email,
         'exp' => (int) $expires,
         'nonce' => $nonce,
-    ] + (getenv('SSO_MINT_ST') ? ['st' => (string) getenv('SSO_MINT_ST')] : []), JSON_THROW_ON_ERROR));
+    ] + (getenv('SSO_MINT_ST') ? ['st' => (string) getenv('SSO_MINT_ST')] : [])
+        + (getenv('SSO_MINT_WS') ? ['ws' => (string) getenv('SSO_MINT_WS')] : []), JSON_THROW_ON_ERROR));
     // SSO_MINT_SEED signs with a different key (a forger's); SSO_MINT_HMAC=<algo>
     // appends an HMAC keyed with SSO_MINT_HMAC_KEY instead of a signature.
     if (getenv('SSO_MINT_HMAC')) {
@@ -576,7 +577,13 @@ if ($mode === 'flow') {
     file_put_contents($attackerKeyFile, base64_encode(str_repeat('X', 32)));
     define('SHCP_SSO_PUBLIC_KEY_FILE', $attackerKeyFile);
     require $testPlugin;
-    $plugin = new shcp_sso();
+    // SSO_PANEL_STATUS: the panel's answer to a stamped hand-off (default: it goes on).
+    $plugin = new class extends shcp_sso {
+        protected function ask_session_status(string $token): int
+        {
+            return (int) (getenv('SSO_PANEL_STATUS') === false ? 200 : getenv('SSO_PANEL_STATUS'));
+        }
+    };
 
     $sessid_before = $rcmail->session->id;
     $redirected = 'NONE';
@@ -706,6 +713,12 @@ if ($mode === 'session-check') {
     $sso = ['shcp_sso_active' => true, 'shcp_sso_token' => 'tok', 'shcp_sso_misses' => 0];
     $scenario('direct-login', ['shcp_sso_token' => 'tok', 'shcp_sso_checked_at' => $stale], [410]);
     $scenario('within-interval', $sso + ['shcp_sso_checked_at' => time()], [410]);
+    // Every five seconds for a session the panel stamped, every minute after no answer and for an older panel.
+    $stamped = ['shcp_sso_stamped' => true] + $sso;
+    $scenario('stamped-within-interval', $stamped + ['shcp_sso_checked_at' => time() - 3], [410]);
+    $scenario('stamped-after-interval', $stamped + ['shcp_sso_checked_at' => time() - 6], [410]);
+    $scenario('stamped-after-a-miss', ['shcp_sso_misses' => 1] + $stamped + ['shcp_sso_checked_at' => time() - 30], [410]);
+    $scenario('unstamped-after-interval', $sso + ['shcp_sso_checked_at' => time() - 30], [410]);
     $scenario('current', $sso + ['shcp_sso_checked_at' => $stale], [200]);
     $scenario('gone', $sso + ['shcp_sso_checked_at' => $stale], [410]);
     $scenario('no-answer-twice', $sso + ['shcp_sso_checked_at' => $stale], [0, 0], 2);

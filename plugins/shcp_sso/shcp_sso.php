@@ -98,13 +98,10 @@ class shcp_sso extends rcube_plugin
         $this->add_hook('authenticate', [$this, 'limit_login']);
         $this->add_hook('login_after', [$this, 'mark_login_success']);
 
-        // The SSO token is only ever presented to the login task. rcmail forces
-        // task 'login' whenever there is no authenticated user, so the initial
-        // token request always lands there; keep the token-consuming path off
-        // every other task.
-        if (rcmail::get_instance()->task === 'login') {
-            $this->add_hook('startup', [$this, 'check_sso_token']);
-        } else {
+        // On every task: a browser that still holds a session gets task 'mail' for
+        // the same hand-off POST, and that hand-off has to replace the session.
+        $this->add_hook('startup', [$this, 'check_sso_token']);
+        if (rcmail::get_instance()->task !== 'login') {
             // SC-webmail-sso-session-credential-bound: an SSO session reconnects as the master user, so a
             // mailbox password change never ends it on its own; ask the panel instead.
             $this->add_hook('startup', [$this, 'check_sso_session']);
@@ -324,8 +321,7 @@ class shcp_sso extends rcube_plugin
         // must read as '' rather than reach validate_token(string) as an array.
         $token = rcube_utils::get_input_string('_sso_token', rcube_utils::INPUT_POST);
 
-        // Skip if no token or already logged in
-        if (empty($token) || !empty($rcmail->user->ID)) {
+        if (empty($token)) {
             return $args;
         }
 
@@ -338,6 +334,7 @@ class shcp_sso extends rcube_plugin
         if ($verdict === 'confirm') {
             $pending = $this->validate_token($token, reserve: false);
             if ($pending !== null) {
+                $this->end_session();
                 $this->show_click_through($token, $pending);
             }
         }
@@ -346,7 +343,20 @@ class shcp_sso extends rcube_plugin
                 'code' => 403,
                 'message' => 'SSO: token submission rejected, request is not same-origin',
             ], true, false);
-            return $args;
+            // A token the panel did sign: someone asked for a mailbox, so the one
+            // left open is not what they get. Another site can force this sign-out
+            // with a token of its own, which is all it can do; a made-up token
+            // ends nothing.
+            return $verdict === 'refuse' && $this->signed_in() && $this->validate_token($token, reserve: false) !== null
+                ? $this->sign_in_again($args)
+                : $args;
+        }
+
+        // The hand-off page sent again (reload, a second click): this session is its answer.
+        if ($this->signed_in() && is_string($_SESSION['shcp_sso_token'] ?? null)
+            && hash_equals($_SESSION['shcp_sso_token'], $token)) {
+            $rcmail->output->redirect(['_task' => 'mail'], 0, true);
+            exit;
         }
 
         // Validate the token (single-use nonce enforced in reserve_nonce()).
@@ -356,8 +366,31 @@ class shcp_sso extends rcube_plugin
                 'code' => 403,
                 'message' => 'SSO: Invalid or expired token',
             ], true, false);
-            return $args;
+            return $this->sign_in_again($args);
         }
+
+        // Asked before anything opens: the panel session that made this token may have
+        // ended since (signed out, left the account). An unstamped token comes from a
+        // panel older than the question.
+        if ($this->token_stamped && ($status = $this->ask_session_status($token)) !== 200) {
+            rcube::raise_error([
+                'code' => 403,
+                'message' => 'SSO: the panel did not confirm the hand-off (status ' . $status . ')',
+            ], true, false);
+            return $this->sign_in_again($args);
+        }
+
+        // The same mailbox again: the session goes on, so a message being written in
+        // another tab is not lost, and from now on it ends with the newer hand-off.
+        if ($this->signed_in() && !empty($_SESSION['shcp_sso_active'])
+            && ($_SESSION['username'] ?? null) === $email && $rcmail->session->check_auth()) {
+            $this->remember_token($token);
+            $rcmail->output->redirect(['_task' => 'mail'], 0, true);
+            exit;
+        }
+
+        // Any other mailbox replaces the one that is open.
+        $this->end_session();
 
         // Only a validated token reaches this point. Arm both flags BEFORE
         // login(), because the first storage_connect fires inside login().
@@ -391,10 +424,7 @@ class shcp_sso extends rcube_plugin
             $rcmail->session->set_auth_cookie();
 
             // SC-webmail-sso-session-credential-bound: the token is the session's proof for check_sso_session().
-            $_SESSION['shcp_sso_token'] = $token;
-            $_SESSION['shcp_sso_checked_at'] = time();
-            $_SESSION['shcp_sso_misses'] = 0;
-            $_SESSION['shcp_sso_stamped'] = $this->token_stamped;
+            $this->remember_token($token);
 
             // Record the login in the userlogins log (log_logins) like a form
             // login, so SSO sessions are not invisible to the operator.
@@ -426,8 +456,73 @@ class shcp_sso extends rcube_plugin
         return $args;
     }
 
-    /** How often an SSO session asks the panel whether its mailbox's credential still stands. */
-    private const SESSION_CHECK_INTERVAL = 60;
+    private function signed_in(): bool
+    {
+        return !empty($_SESSION['user_id']) || !empty(rcmail::get_instance()->user->ID);
+    }
+
+    private function remember_token(string $token): void
+    {
+        $_SESSION['shcp_sso_token'] = $token;
+        $_SESSION['shcp_sso_checked_at'] = time();
+        $_SESSION['shcp_sso_misses'] = 0;
+        $_SESSION['shcp_sso_stamped'] = $this->token_stamped;
+    }
+
+    /**
+     * End whatever session this browser holds, on the server, and leave nothing of
+     * it to the next mailbox in this request: login() reads the configuration (a new
+     * user's language, folder names), which still holds the old user's preferences.
+     */
+    private function end_session(): void
+    {
+        if (!$this->signed_in()) {
+            return;
+        }
+        $rcmail = rcmail::get_instance();
+        $prefs = array_keys((array) $rcmail->user->get_prefs());
+        if (is_object($rcmail->storage ?? null)) {
+            $rcmail->storage->close();
+        }
+        $this->sso_active = false;
+        $rcmail->kill_session();
+        unset($_SESSION['language']);
+        if ($prefs !== []) {
+            $defaults = $this->default_config();
+            foreach ($prefs as $name) {
+                $rcmail->config->set($name, $defaults->get($name));
+            }
+        }
+    }
+
+    protected function default_config(): rcube_config
+    {
+        return new rcube_config();
+    }
+
+    /**
+     * A hand-off that opened nothing leaves nothing open either: the person asked for
+     * another mailbox, so the old one must not be what the next click shows. With no
+     * session, index.php runs send_to_sign_in().
+     */
+    private function sign_in_again(array $args): array
+    {
+        $this->end_session();
+        $args['task'] = 'login';
+        $args['action'] = '';
+
+        return $args;
+    }
+
+    /**
+     * How often an SSO session asks the panel whether it may go on: this is how long a
+     * session outlives the panel's sign-out, and it folds one page's burst of requests
+     * into one question.
+     */
+    private const SESSION_CHECK_INTERVAL = 5;
+
+    /** The same after a check with no answer, and for a panel older than the check: a panel restart is not a sign-out. */
+    private const SESSION_RETRY_INTERVAL = 60;
 
     /** Checks in a row with no answer before the session ends anyway: fail closed, not open. */
     private const SESSION_CHECK_MAX_MISSES = 3;
@@ -440,8 +535,9 @@ class shcp_sso extends rcube_plugin
 
     /**
      * startup hook on every task but login (SC-webmail-sso-session-credential-bound). An SSO session presents
-     * its own login token to the panel at most once a minute. 410 (password changed, owner moved, mailbox
-     * suspended or gone) ends the session at once; no answer ends it after SESSION_CHECK_MAX_MISSES checks.
+     * its own login token to the panel, at most every SESSION_CHECK_INTERVAL seconds. 410 (password changed, owner
+     * moved, mailbox suspended or gone, or the panel session that opened it ended) ends the session at once; no
+     * answer ends it after SESSION_CHECK_MAX_MISSES checks a minute apart.
      * A session that did not come through SSO is never checked.
      */
     public function check_sso_session(array $args): array
@@ -452,7 +548,7 @@ class shcp_sso extends rcube_plugin
         $token = $_SESSION['shcp_sso_token'] ?? null;
         $now = time();
         if (is_string($token) && $token !== ''
-            && $now - (int) ($_SESSION['shcp_sso_checked_at'] ?? 0) < self::SESSION_CHECK_INTERVAL) {
+            && $now - (int) ($_SESSION['shcp_sso_checked_at'] ?? 0) < $this->session_check_interval()) {
             return $args;
         }
 
@@ -474,7 +570,7 @@ class shcp_sso extends rcube_plugin
             }
         }
 
-        rcube::write_log('errors', 'SSO: webmail session ended: ' . ($status === 410 ? 'the mailbox credential changed or the mailbox is unavailable' : 'the panel did not confirm the session'));
+        rcube::write_log('errors', 'SSO: webmail session ended: ' . ($status === 410 ? 'the panel session that opened it ended, the mailbox credential changed or the mailbox is unavailable' : 'the panel did not confirm the session'));
         $rcmail = rcmail::get_instance();
         $this->sso_active = false;
         $rcmail->kill_session();
@@ -482,6 +578,13 @@ class shcp_sso extends rcube_plugin
         $args['action'] = '';
 
         return $args;
+    }
+
+    private function session_check_interval(): int
+    {
+        return !empty($_SESSION['shcp_sso_misses']) || empty($_SESSION['shcp_sso_stamped'])
+            ? self::SESSION_RETRY_INTERVAL
+            : self::SESSION_CHECK_INTERVAL;
     }
 
     /** The HTTP status of the panel's answer, or 0 for none. One loopback request, bounded in time and size. */
