@@ -41,11 +41,26 @@ cat >"${W}/rc/config/config.inc.php" <<PHP
 \$config['smtp_host'] = '127.0.0.1:$((base + 9))';
 \$config['des_key'] = 'abcdefghijklmnopqrstuvwx';
 \$config['session_samesite'] = 'Lax';
-\$config['plugins'] = ['shcp_sso'];
+\$config['plugins'] = ['shcp_sso', 'ticket_log'];
 \$config['shcp_sso_master_file'] = '${W}/sso-master';
 \$config['shcp_sso_session_endpoint'] = 'https://127.0.0.1:$((base + 2))/api/internal/mail/sso-session';
 \$config['shcp_password_token_file'] = '${W}/gate';
 \$config['shcp_password_cafile'] = '${W}/c.pem';
+PHP
+# What the contacts plugin is told: every ticket shcp_sso passes on.
+mkdir "${W}/rc/plugins/ticket_log"
+cat >"${W}/rc/plugins/ticket_log/ticket_log.php" <<PHP
+<?php
+class ticket_log extends rcube_plugin
+{
+    public function init(): void
+    {
+        \$this->add_hook('shcp_sso_authenticated', static function (array \$args): array {
+            file_put_contents('${W}/tickets', \$args['email'] . ' ' . (\$args['dav_ticket'] ?? '-') . "\\n", FILE_APPEND);
+            return \$args;
+        });
+    }
+}
 PHP
 php "${HERE}/fake-imap.php" "$((base + 1))" "${W}/imap.log" & pids+=($!)
 php "${HERE}/panel-server.php" "$((base + 2))" "${W}/c.pem" "${W}/k.pem" "${W}/panel" & pids+=($!)
@@ -114,6 +129,12 @@ mint alice@example.com ws-a3; hand_off one "${TOKEN}" >/dev/null
     || fail 'the same mailbox lost its session'
 echo ws-a2 >>"${W}/panel/ended"; clock 10
 expect 'and it goes by the newer hand-off' one alice
+SSO_MINT_DAV=newer-ticket mint alice@example.com ws-a3; hand_off one "${TOKEN}" >/dev/null
+[[ "$(tail -n 1 "${W}/tickets")" == 'alice@example.com newer-ticket' ]] && pass 'the newer contacts ticket is passed on' \
+    || fail "contacts were told: $(tail -n 1 "${W}/tickets")"
+sed -i 's/\(roundcube_sessauth\t\).*/\1stale/' "${W}/one"
+mint alice@example.com ws-a3; hand_off one "${TOKEN}" >/dev/null
+expect 'a session whose own cookie check fails is replaced, not gone on with' one alice
 
 # --- 4. the panel session ended --------------------------------------------
 echo ws-a3 >>"${W}/panel/ended"; clock 3
@@ -138,12 +159,13 @@ expect 'and the mailbox that was open is not what the next click shows' two nobo
 mint bob@example.com ws-d; echo 503 >"${W}/panel/status"; hand_off three "${TOKEN}" >/dev/null; : >"${W}/panel/status"
 expect 'a hand-off the panel does not confirm opens nothing and leaves nothing open' three nobody
 
-# --- 6. another site's POST ------------------------------------------------
+# --- 6. a sibling host's POST -----------------------------------------------
+# The cookies are SameSite=Lax: only a host of the same site has them sent along.
 mint alice@example.com ws-e; hand_off four "${TOKEN}" >/dev/null
-hand_off four 'bm90LWEtdG9rZW4=.00' -H 'Sec-Fetch-Site: cross-site' >/dev/null
-expect 'a made-up token from another site ends nothing' four alice
-mint bob@example.com ws-f; hand_off four "${TOKEN}" -H 'Sec-Fetch-Site: cross-site' >/dev/null
-expect 'a real one from another site opens nothing, and the open mailbox is closed' four nobody
+hand_off four 'bm90LWEtdG9rZW4=.00' -H 'Sec-Fetch-Site: same-site' >/dev/null
+expect 'a made-up token from a sibling host ends nothing' four alice
+mint bob@example.com ws-f; hand_off four "${TOKEN}" -H 'Sec-Fetch-Site: same-site' >/dev/null
+expect 'a real one from a sibling host opens nothing, and the open mailbox is closed' four nobody
 
 # --- 7. a browser without Sec-Fetch-Site: the page that asks ----------------
 mint alice@example.com ws-g; hand_off five "${TOKEN}" >/dev/null

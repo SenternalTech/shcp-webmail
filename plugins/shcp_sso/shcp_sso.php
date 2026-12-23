@@ -344,9 +344,11 @@ class shcp_sso extends rcube_plugin
                 'message' => 'SSO: token submission rejected, request is not same-origin',
             ], true, false);
             // A token the panel did sign: someone asked for a mailbox, so the one
-            // left open is not what they get. Another site can force this sign-out
-            // with a token of its own, which is all it can do; a made-up token
-            // ends nothing.
+            // left open is not what they get. Only a sibling host of this domain
+            // gets here with the session's cookies (they are SameSite=Lax), and
+            // with a token of its own it can force this sign-out, nothing more; a
+            // made-up token ends nothing. A POST from any other site arrives
+            // without the cookies and finds no session.
             return $verdict === 'refuse' && $this->signed_in() && $this->validate_token($token, reserve: false) !== null
                 ? $this->sign_in_again($args)
                 : $args;
@@ -382,9 +384,14 @@ class shcp_sso extends rcube_plugin
 
         // The same mailbox again: the session goes on, so a message being written in
         // another tab is not lost, and from now on it ends with the newer hand-off.
+        // check_auth(): index.php makes that check only after this hook, and a session
+        // it would refuse is no session to go on with; that one is replaced.
         if ($this->signed_in() && !empty($_SESSION['shcp_sso_active'])
             && ($_SESSION['username'] ?? null) === $email && $rcmail->session->check_auth()) {
             $this->remember_token($token);
+            // With the newer contacts ticket, so contacts that were unavailable come back.
+            $rcmail->plugins->exec_hook('shcp_sso_authenticated', ['email' => $email, 'dav_ticket' => $this->dav_ticket]);
+            $this->dav_ticket = null;
             $rcmail->output->redirect(['_task' => 'mail'], 0, true);
             exit;
         }

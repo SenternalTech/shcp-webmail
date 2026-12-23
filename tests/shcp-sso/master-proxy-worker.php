@@ -478,6 +478,7 @@ if ($mode === 'mint') {
         'exp' => (int) $expires,
         'nonce' => $nonce,
     ] + (getenv('SSO_MINT_ST') ? ['st' => (string) getenv('SSO_MINT_ST')] : [])
+        + (getenv('SSO_MINT_DAV') ? ['dav_ticket' => (string) getenv('SSO_MINT_DAV')] : [])
         + (getenv('SSO_MINT_WS') ? ['ws' => (string) getenv('SSO_MINT_WS')] : []), JSON_THROW_ON_ERROR));
     // SSO_MINT_SEED signs with a different key (a forger's); SSO_MINT_HMAC=<algo>
     // appends an HMAC keyed with SSO_MINT_HMAC_KEY instead of a signature.

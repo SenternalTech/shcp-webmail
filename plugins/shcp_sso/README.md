@@ -19,7 +19,7 @@ Write the origin the way a browser serializes it: `https`, a lower-case host, an
 
 ## One browser, one mailbox
 
-A hand-off is acted on whatever the browser had open. For another mailbox the open session ends on the server first, and nothing of it (language, folder names) reaches the next one. For the same mailbox the session goes on, so a draft in another tab is kept, and from then on it lasts as long as the newer hand-off. A hand-off that opens nothing (expired, already used, not confirmed by the panel, or a genuine one posted from another site) leaves nothing open either: the browser goes to the sign-in, never back to the earlier mailbox.
+A hand-off is acted on whatever the browser had open. For another mailbox the open session ends on the server first, and nothing of it (language, folder names) reaches the next one. For the same mailbox the session goes on, so a draft in another tab is kept, takes the newer contacts ticket, and from then on lasts as long as the newer hand-off. A hand-off that opens nothing (expired, already used, not confirmed by the panel, or a genuine one posted from a sibling host of the same domain) leaves nothing open either: the browser goes to the sign-in, never back to the earlier mailbox.
 
 A session opened by a hand-off ends with the panel or portal session that made it: signed out, ended from the sessions list, left the account, password changed, account suspended. The plugin asks the panel (`/api/internal/mail/sso-session`) before it opens anything and then at most every five seconds while webmail is used. With no answer it asks again a minute later and ends the session after the third time, so a panel restart signs nobody out. Signing out of webmail never signs out of the panel.
 
