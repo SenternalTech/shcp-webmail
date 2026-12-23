@@ -17,6 +17,12 @@ A token is accepted only from a POST the panel's hand-off page made. Which POSTs
 
 Write the origin the way a browser serializes it: `https`, a lower-case host, and no `:443`. Any other value, `''` included, means webmail has moved but the origin is malformed, so every hand-off is refused rather than falling back to the same-host rule.
 
+## One browser, one mailbox
+
+A hand-off is acted on whatever the browser had open. For another mailbox the open session ends on the server first, and nothing of it (language, folder names) reaches the next one. For the same mailbox the session goes on, so a draft in another tab is kept, and from then on it lasts as long as the newer hand-off. A hand-off that opens nothing (expired, already used, not confirmed by the panel, or a genuine one posted from another site) leaves nothing open either: the browser goes to the sign-in, never back to the earlier mailbox.
+
+A session opened by a hand-off ends with the panel or portal session that made it: signed out, ended from the sessions list, left the account, password changed, account suspended. The plugin asks the panel (`/api/internal/mail/sso-session`) before it opens anything and then at most every five seconds while webmail is used. With no answer it asks again a minute later and ends the session after the third time, so a panel restart signs nobody out. Signing out of webmail never signs out of the panel.
+
 ## Sign-in and sign-out
 
 Roundcube's own login form is off. Webmail opens only through a signed hand-off: from the mailbox portal (on `mail.<domain>` or the webmail tool host, same origin as webmail at `/webmail/`) or from the panel. Every password login POST is refused before any password check, whatever the output mode, and there is no query parameter or cookie that brings the form back.
