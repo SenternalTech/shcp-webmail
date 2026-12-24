@@ -95,8 +95,8 @@ if [[ "${h_login}" == "${common},startup:check_sso_token,storage_connect:inject_
 else
     fail "login-task hooks wrong: ${h_login}"
 fi
-if [[ "${h_mail}" == "${common},startup:check_sso_session,storage_connect:inject_imap_auth,unauthenticated:send_to_sign_in" ]]; then
-    pass 'mail task registers the injection hooks and the session re-check, NOT the token-consuming startup hook'
+if [[ "${h_mail}" == "${common},startup:check_sso_session,startup:check_sso_token,storage_connect:inject_imap_auth,unauthenticated:send_to_sign_in" ]]; then
+    pass 'mail task registers the injection hooks, the session re-check and the hand-off that may replace the session'
 else
     fail "mail-task hooks wrong: ${h_mail}"
 fi
@@ -137,6 +137,17 @@ if grep -qx 'STAMPED=0' <<<"${flow}" && grep -qx 'FLAG=1' <<<"${stamped_flow}" &
 else
     fail "stamp not recorded: unstamped=$(grep '^STAMPED' <<<"${flow}") stamped=$(grep -E '^(FLAG|STAMPED)' <<<"${stamped_flow}" | tr '\n' ' ')"
 fi
+# A stamped hand-off is confirmed by the panel before anything opens; any other answer opens nothing.
+for answer in 410 404 503 0; do
+    nonce="$(printf 'ab%030d' "${answer}")"
+    asked="$(SSO_PANEL_STATUS="${answer}" run flow "${PLUGIN}" "${TMP_ROOT}/rc.sqlite" "${SIDECAR}" \
+        "$(SSO_MINT_ST="$(printf 'a%.0s' {1..64})" run mint 'alice@example.com' "${exp}" "${nonce}")" ok "${IMAP_HOST}")"
+    if grep -qx 'FLAG=0' <<<"${asked}" && grep -qx 'CALLS=' <<<"${asked}"; then
+        pass "a stamped hand-off the panel answers ${answer} opens nothing"
+    else
+        fail "a stamped hand-off answered ${answer} went on: $(grep -E '^(FLAG|CALLS)=' <<<"${asked}" | tr '\n' ' ')"
+    fi
+done
 # SC-webmail-sso-session-credential-bound: the session keeps the token that opened it, for the re-check.
 grep -qx 'TOKEN_KEPT=1' <<<"${flow}" && pass 'an SSO login keeps its token in the session for the panel re-check' \
     || fail "the session does not hold its login token: $(grep '^TOKEN_KEPT' <<<"${flow}")"
@@ -471,6 +482,10 @@ while read -r want; do
 done <<'WANT'
 direct-login asked=0 killed=0 task=mail misses=0
 within-interval asked=0 killed=0 task=mail misses=0
+stamped-within-interval asked=0 killed=0 task=mail misses=0
+stamped-after-interval asked=1 killed=1 task=login misses=0
+stamped-after-a-miss asked=0 killed=0 task=mail misses=1
+unstamped-after-interval asked=0 killed=0 task=mail misses=0
 current asked=1 killed=0 task=mail misses=0
 gone asked=1 killed=1 task=login misses=0
 no-answer-twice asked=2 killed=0 task=mail misses=2

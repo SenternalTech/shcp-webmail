@@ -85,6 +85,12 @@ jobs:
           done
           jq -r 'to_entries[] | "\(.key)\t\(.value | join(","))"' "$inventory"
 
+      # On the real Roundcube, over HTTP: a hand-off for another mailbox replaces the
+      # open session, and a session ends with the panel session that opened it
+      # (SC-webmail-sso-session-credential-bound).
+      - name: shcp_sso replaces and ends sessions
+        run: bash tests/shcp-sso/replace-session.sh "$RUNNER_TEMP/assembled/payload"
+
       # Core patches (distribution/inputs.json "patches"): each is applied to the payload.
       # elastic-viewport-allow-zoom: phones may pinch-zoom (WCAG 1.4.4, shcp-master#3338).
       - name: Verify core patches
