@@ -88,6 +88,11 @@ jobs:
       # On the real Roundcube, over HTTP: a hand-off for another mailbox replaces the
       # open session, and a session ends with the panel session that opened it
       # (SC-webmail-sso-session-credential-bound).
+      # TinyMCE 5.10.9 has no free fix for its data-mce-*/noscript XSS advisories: the payload's
+      # washer must strip them on every path into the compose editor.
+      - name: Compose editor input is washed
+        run: php tests/editor-wash.php "$RUNNER_TEMP/assembled/payload"
+
       - name: shcp_sso replaces and ends sessions
         run: bash tests/shcp-sso/replace-session.sh "$RUNNER_TEMP/assembled/payload"
 
