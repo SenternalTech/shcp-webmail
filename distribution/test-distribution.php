@@ -244,9 +244,21 @@ try {
     foreach (['src/A.php' => false, 'meta.json' => true] as $file => $admitted) {
         file_put_contents("$tmp/x.patch", "--- a/$file\n+++ b/$file\n@@ -1 +1,2 @@\n x\n+y\n");
         file_put_contents("$tmp/series-notice", "plugins/x x.patch\n");
-        $probe = fn() => wm_patch_series("$tmp/series-notice", ['patches' => ['x.patch' => ['reason' => 'r', 'upstream' => 'u', 'remove_when' => 'w', 'test' => 't']]]);
+        $probe = fn() => wm_patch_series("$tmp/series-notice", ['patches' => ['x.patch' => ['reason' => 'r', 'upstream' => 'u', 'remove_when' => 'w', 'test' => 't', 'changed' => 'd']]]);
         $admitted ? check($probe() === [['plugins/x', 'x.patch']], "a JSON-only patch needs no in-file notice: $file") : rejected($probe, "a patched file without its change notice is refused: $file");
     }
+    $changes = wm_changes_notice(__DIR__ . '/patches', $series, $lock);
+    check(str_contains($changes, '`skins/elastic/meta.json`') && str_contains($changes, 'Changed: 2026-10-24'), 'SHCP-CHANGES.md names the elastic JSON file and its date');
+    check(str_contains($changes, '`plugins/carddav/src/Config.php`'), 'SHCP-CHANGES.md names plugin files from the payload root');
+
+    // Hand-vendored scripts are inventoried while they ship, and a changed one stops the build.
+    $bundled = wm_json(__DIR__ . '/inputs.json')['bundled'];
+    $jqueryui = $bundled['asset/jqueryui@1.13.2']['path'];
+    mkdir(dirname("$tmp/omit/$jqueryui"), 0755, true);
+    file_put_contents("$tmp/omit/$jqueryui", 'jQuery UI, another build');
+    rejected(fn() => wm_components("$tmp/omit"), 'a changed bundled script blocks the inventory');
+    unlink("$tmp/omit/$jqueryui");
+    check(!array_intersect_key(wm_components("$tmp/omit"), $bundled), 'a bundled script that does not ship is not inventoried');
     foreach (['../etc x.patch', '/tmp x.patch', 'plugins/../.. x.patch', 'x.patch', '. ../x.patch'] as $n => $line) {
         file_put_contents("$tmp/series-$n", "$line\n");
         rejected(fn() => wm_patch_series("$tmp/series-$n", $lock), "invalid series line is refused: $line");

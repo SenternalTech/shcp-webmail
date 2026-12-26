@@ -79,7 +79,7 @@ jobs:
           payload="$RUNNER_TEMP/assembled/payload"
           inventory="$RUNNER_TEMP/inventory.json"
           php distribution/source-audit.php --inventory "$payload" > "$inventory"
-          for c in roundcube/roundcubemail mstilkerich/rcmcarddav shcp/shcp_sso shcp/shcp_password shcp/shcp_dav; do
+          for c in roundcube/roundcubemail mstilkerich/rcmcarddav asset/jqueryui asset/minicolors asset/tagedit shcp/shcp_sso shcp/shcp_password shcp/shcp_dav; do
             jq -e --arg c "$c" 'keys | any(startswith($c + "@"))' "$inventory" >/dev/null \
               || { echo "component missing from inventory: $c" >&2; exit 1; }
           done
@@ -103,6 +103,7 @@ jobs:
           if grep -q 'maximum-scale' "$meta"; then
             echo "elastic still blocks pinch-zoom (maximum-scale in $meta)" >&2; exit 1
           fi
+          grep -qF '`skins/elastic/meta.json`' "$RUNNER_TEMP/assembled/payload/SHCP-CHANGES.md"
           hooks=$(grep -oE "add_hook\('carddav_[a-z_]+'" plugins/shcp_dav/shcp_dav.php | sed -E "s/^add_hook\('//; s/'$//")
           test -n "$hooks"
           for hook in $hooks; do

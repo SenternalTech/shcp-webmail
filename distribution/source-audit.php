@@ -28,6 +28,15 @@ function wm_components(string $payload): array
             $components[$id] = [$asset['license'] ?? 'UNDECLARED'];
         }
     }
+    // Scripts Roundcube vendors by hand, in neither list. A changed file is a new version to classify.
+    foreach (wm_json(__DIR__ . '/inputs.json')['bundled'] as $id => $script) {
+        $file = "$payload/{$script['path']}";
+        if (!file_exists($file)) { continue; }
+        if (hash_file('sha256', $file) !== $script['sha256']) {
+            throw new RuntimeException('Bundled script changed: ' . $id);
+        }
+        $components[$id] = [$script['license']];
+    }
     foreach ($omitted as $id => $omission) {
         if (isset($components[$id]) || file_exists("$payload/{$omission['path']}")) {
             throw new RuntimeException('Omitted component still in payload: ' . $id);

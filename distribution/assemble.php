@@ -271,8 +271,8 @@ function wm_omit(string $payload, string $component, array $omission): void
  * The reviewed patch series: one "TARGET PATCH" per line, TARGET a payload-relative
  * directory the patch applies in ("." is the Roundcube tree itself). Every patch, core or
  * plugin, needs an inputs.json "patches" entry with its reason, upstream reference, removal
- * condition and test, and must add a WM_CHANGE_NOTICE line to each file it changes (GPL-2.0
- * section 2(a)); JSON cannot carry one.
+ * condition, test and the dates it changed, and must add a WM_CHANGE_NOTICE line to each file
+ * it changes (GPL-2.0 section 2(a)); JSON cannot carry one, so SHCP-CHANGES.md names it.
  *
  * @return list<array{0: string, 1: string}>
  */
@@ -289,7 +289,7 @@ function wm_patch_series(string $series, array $lock): array
         }
         [, $target, $patch] = $m;
         $meta = $lock['patches'][$patch] ?? null;
-        foreach (['reason', 'upstream', 'remove_when', 'test'] as $field) {
+        foreach (['reason', 'upstream', 'remove_when', 'test', 'changed'] as $field) {
             if (!is_array($meta) || !is_string($meta[$field] ?? null) || trim($meta[$field]) === '') {
                 throw new RuntimeException("Patch $patch lacks its $field in inputs.json");
             }
@@ -302,7 +302,8 @@ function wm_patch_series(string $series, array $lock): array
 
 const WM_CHANGE_NOTICE = 'SHCP change notice:';
 
-function wm_patch_notices(string $patch): void
+/** @return list<string> the files the patch changes */
+function wm_patch_notices(string $patch): array
 {
     $text = is_file($patch) ? file_get_contents($patch) : false;
     if ($text === false) {
@@ -326,6 +327,21 @@ function wm_patch_notices(string $patch): void
             throw new RuntimeException('Patch ' . basename($patch) . " gives $file no change notice");
         }
     }
+    return array_keys($files);
+}
+
+/** The work-level notice that the payload is modified, and where (GPL-3.0 section 5(a)). */
+function wm_changes_notice(string $patches, array $series, array $lock): string
+{
+    $text = "# Changes Senternal LLC made to this distribution\n\n"
+        . "shcp-webmail conveys Roundcube and rcmcarddav with the patches below. Each changed file that can hold a comment also carries an \"" . WM_CHANGE_NOTICE . "\" line.\n";
+    foreach ($series as [$target, $patch]) {
+        $meta = $lock['patches'][$patch];
+        $prefix = $target === '.' ? '' : "$target/";
+        $files = array_map(fn(string $file) => "`$prefix$file`", wm_patch_notices("$patches/$patch"));
+        $text .= "\n## $patch\n\nChanged: {$meta['changed']}\n\nFiles: " . implode(', ', $files) . "\n\n{$meta['reason']}\n";
+    }
+    return $text;
 }
 
 function wm_assemble(string $inputs, string $output): void
@@ -344,10 +360,12 @@ function wm_assemble(string $inputs, string $output): void
     wm_unpack("$inputs/{$lock['roundcube']['file']}", $payload, $lock['roundcube']);
     wm_directory("$payload/plugins/carddav");
     wm_unpack("$inputs/{$lock['carddav']['file']}", "$payload/plugins/carddav", $lock['carddav']);
-    foreach (wm_patch_series(__DIR__ . '/patches/series', $lock) as [$target, $patch]) {
+    $series = wm_patch_series(__DIR__ . '/patches/series', $lock);
+    foreach ($series as [$target, $patch]) {
         wm_process(['git', 'apply', '--check', __DIR__ . '/patches/' . $patch], "$payload/$target");
         wm_process(['git', 'apply', __DIR__ . '/patches/' . $patch], "$payload/$target");
     }
+    file_put_contents("$payload/SHCP-CHANGES.md", wm_changes_notice(__DIR__ . '/patches', $series, $lock));
     // Reviewed substitutions: net_socket for its licence, html5 for its security fixes.
     foreach (['net_socket', 'html5'] as $substitute) {
         wm_substitute_package($inputs, $output, $payload, $lock[$substitute]);
