@@ -269,10 +269,10 @@ function wm_omit(string $payload, string $component, array $omission): void
 
 /**
  * The reviewed patch series: one "TARGET PATCH" per line, TARGET a payload-relative
- * directory the patch applies in ("." is the Roundcube tree itself). A patch outside
- * plugins/ changes Roundcube core, so it is admitted only with an inputs.json
- * "patches" entry naming its reason, upstream reference and removal condition
- * (docs/webmail-distribution-plan.md: downstream patches are tracked visibly).
+ * directory the patch applies in ("." is the Roundcube tree itself). Every patch, core or
+ * plugin, needs an inputs.json "patches" entry with its reason, upstream reference, removal
+ * condition, test and the dates it changed, and must add a WM_CHANGE_NOTICE line to each file
+ * it changes (GPL-2.0 section 2(a)); JSON cannot carry one, so SHCP-CHANGES.md names it.
  *
  * @return list<array{0: string, 1: string}>
  */
@@ -288,17 +288,72 @@ function wm_patch_series(string $series, array $lock): array
             throw new RuntimeException('Invalid patch series');
         }
         [, $target, $patch] = $m;
-        if (!str_starts_with($target, 'plugins/')) {
-            $meta = $lock['patches'][$patch] ?? null;
-            foreach (['reason', 'upstream', 'remove_when'] as $field) {
-                if (!is_array($meta) || !is_string($meta[$field] ?? null) || trim($meta[$field]) === '') {
-                    throw new RuntimeException("Core patch $patch lacks its $field in inputs.json");
-                }
+        $meta = $lock['patches'][$patch] ?? null;
+        foreach (['reason', 'upstream', 'remove_when', 'test', 'changed'] as $field) {
+            if (!is_array($meta) || !is_string($meta[$field] ?? null) || trim($meta[$field]) === '') {
+                throw new RuntimeException("Patch $patch lacks its $field in inputs.json");
             }
         }
+        wm_patch_notices(dirname($series) . "/$patch");
         $entries[] = [$target, $patch];
     }
     return $entries;
+}
+
+const WM_CHANGE_NOTICE = 'SHCP change notice:';
+
+/** @return list<string> the files the patch changes */
+function wm_patch_notices(string $patch): array
+{
+    $text = is_file($patch) ? file_get_contents($patch) : false;
+    if ($text === false) {
+        throw new RuntimeException('Patch ' . basename($patch) . ' is absent');
+    }
+    $files = [];
+    $file = null;
+    foreach (explode("\n", $text) as $line) {
+        if (preg_match('#^\+\+\+ b/(\S+)#', $line, $m)) {
+            $file = $m[1];
+            $files[$file] ??= false;
+        } elseif ($file !== null && str_starts_with($line, '+') && str_contains($line, WM_CHANGE_NOTICE)) {
+            $files[$file] = true;
+        }
+    }
+    if ($files === []) {
+        throw new RuntimeException('Patch ' . basename($patch) . ' changes no file');
+    }
+    foreach ($files as $file => $noticed) {
+        if (!$noticed && !str_ends_with($file, '.json')) {
+            throw new RuntimeException('Patch ' . basename($patch) . " gives $file no change notice");
+        }
+    }
+    return array_keys($files);
+}
+
+/** The work-level notice that the payload is modified, and where (GPL-3.0 section 5(a)). */
+function wm_changes_notice(string $patches, array $series, array $lock): string
+{
+    $text = "# Changes Senternal LLC made to this distribution\n\n"
+        . "shcp-webmail conveys Roundcube and rcmcarddav modified as listed below: patches, substituted and omitted components, and packaging. Each patched file that can hold a comment also carries an \"" . WM_CHANGE_NOTICE . "\" line.\n";
+    foreach ($series as [$target, $patch]) {
+        $meta = $lock['patches'][$patch];
+        $prefix = $target === '.' ? '' : "$target/";
+        $files = array_map(fn(string $file) => "`$prefix$file`", wm_patch_notices("$patches/$patch"));
+        $text .= "\n## $patch\n\nChanged: {$meta['changed']}\n\nFiles: " . implode(', ', $files) . "\n\n{$meta['reason']}\n";
+    }
+    $text .= "\n## Substituted packages\n";
+    foreach (['net_socket', 'html5'] as $substitute) {
+        $meta = $lock[$substitute];
+        $text .= "\n- `{$meta['package']}` {$meta['replaces']} is replaced by {$meta['version']} in `{$meta['path']}`, and Composer's records name the new version. {$meta['reason']} Upstream: {$meta['upstream']}. Removed when: {$meta['remove_when']}.\n";
+    }
+    $text .= "\n## Omitted components\n";
+    foreach ($lock['omit'] as $component => $omission) {
+        $text .= "\n- `{$omission['path']}` ($component) is not shipped. {$omission['reason']}\n";
+    }
+    return $text . "\n## Packaging\n\n"
+        . "- `installer/` and `public_html/` are not shipped.\n"
+        . "- `config/config.inc.php` and the `config.inc.php` of the carddav, shcp_dav, password, enigma and managesieve plugins only load the server's files under `/etc/shcp-roundcube/`.\n"
+        . "- The MIT plugins `shcp_sso`, `shcp_password` and `shcp_dav` are added, and `plugins/password/drivers/shcp.php` is a copy of shcp_password's driver.\n";
 }
 
 function wm_assemble(string $inputs, string $output): void
@@ -317,10 +372,12 @@ function wm_assemble(string $inputs, string $output): void
     wm_unpack("$inputs/{$lock['roundcube']['file']}", $payload, $lock['roundcube']);
     wm_directory("$payload/plugins/carddav");
     wm_unpack("$inputs/{$lock['carddav']['file']}", "$payload/plugins/carddav", $lock['carddav']);
-    foreach (wm_patch_series(__DIR__ . '/patches/series', $lock) as [$target, $patch]) {
+    $series = wm_patch_series(__DIR__ . '/patches/series', $lock);
+    foreach ($series as [$target, $patch]) {
         wm_process(['git', 'apply', '--check', __DIR__ . '/patches/' . $patch], "$payload/$target");
         wm_process(['git', 'apply', __DIR__ . '/patches/' . $patch], "$payload/$target");
     }
+    file_put_contents("$payload/SHCP-CHANGES.md", wm_changes_notice(__DIR__ . '/patches', $series, $lock));
     // Reviewed substitutions: net_socket for its licence, html5 for its security fixes.
     foreach (['net_socket', 'html5'] as $substitute) {
         wm_substitute_package($inputs, $output, $payload, $lock[$substitute]);

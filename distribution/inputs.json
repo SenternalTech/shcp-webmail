@@ -66,13 +66,39 @@
       "remove_when": "the packs gain a stated license, or SHCP ships its own editor translations"
     }
   },
+  "bundled": {
+    "asset/jqueryui@1.13.2": {
+      "path": "plugins/jqueryui/js/jquery-ui.min.js",
+      "sha256": "45b30930d5752603cdff2d24aa942b5bbae3168f62e74e092cd9405ff10127f7",
+      "license": "MIT"
+    },
+    "asset/minicolors@2.3.4": {
+      "path": "plugins/jqueryui/js/jquery.minicolors.min.js",
+      "sha256": "1dc889f9ae2dd9369ba94a9be0c045621a6adfeb2a8f44ba44a6dcbd3d6d48a4",
+      "license": "MIT"
+    },
+    "asset/tagedit@roundcube-1.6.22": {
+      "path": "plugins/jqueryui/js/jquery.tagedit.js",
+      "sha256": "eeb97391abdd63e2b361d67eca979caabd8d57a0ff6841719801e2af478e8154",
+      "license": "MIT"
+    }
+  },
   "patches": {
     "elastic-viewport-allow-zoom.patch": {
       "path": "skins/elastic/meta.json",
       "reason": "Elastic sets maximum-scale=1.0 in its viewport meta, which stops pinch-zoom on phones that honour it (Firefox for Android). That fails WCAG 2.2 SC 1.4.4 Resize Text (axe meta-viewport). Owner decision 2026-10-24, shcp-master#3338.",
       "upstream": "https://github.com/roundcube/roundcubemail/issues/8948",
       "remove_when": "upstream elastic drops maximum-scale from skins/elastic/meta.json; git apply --check then fails on the Roundcube bump and this entry goes with the patch",
-      "test": ".github/workflows/distribution.yml \"Verify core patches\": the assembled meta.json carries no maximum-scale"
+      "test": ".github/workflows/distribution.yml \"Verify patches\": the assembled meta.json carries no maximum-scale",
+      "changed": "2026-10-24"
+    },
+    "rcmcarddav-5.1.5-shcp.patch": {
+      "path": "plugins/carddav",
+      "reason": "shcp_dav binds the panel-managed contacts account to the signed-in mailbox (SC-737). rcmcarddav has no hook where that binding must be enforced, so the patch adds them: carddav_account and carddav_admin_settings supply the managed account and its preset, carddav_accounts_prepare and carddav_accounts_filter limit the accounts and address books a session can name, carddav_cache_access re-checks the binding on every address book operation and vCard export, cache-only ones included, and carddav_cache_namespace keeps each binding's cache apart. Without them one mailbox's session could reach another binding's address book or cached contacts.",
+      "upstream": "Not offered upstream yet; rcmcarddav v5.1.5 (https://github.com/mstilkerich/rcmcarddav/tree/v5.1.5) has no hook at these points. Offering them is an open line on shcp-master#5737.",
+      "remove_when": "rcmcarddav raises equivalent hooks at every point this patch does, or shcp_dav no longer needs one; until then a rcmcarddav bump rebases the patch, and git apply --check fails the assembly when it no longer applies",
+      "test": ".github/workflows/distribution.yml \"Verify patches\": every carddav_* hook shcp_dav registers is raised by the assembled plugin; assemble.php refuses a patched file without its change notice",
+      "changed": "2026-09-19, 2026-12-19, 2026-12-26"
     }
   }
 }

@@ -79,7 +79,7 @@ jobs:
           payload="$RUNNER_TEMP/assembled/payload"
           inventory="$RUNNER_TEMP/inventory.json"
           php distribution/source-audit.php --inventory "$payload" > "$inventory"
-          for c in roundcube/roundcubemail mstilkerich/rcmcarddav shcp/shcp_sso shcp/shcp_password shcp/shcp_dav; do
+          for c in roundcube/roundcubemail mstilkerich/rcmcarddav asset/jqueryui asset/minicolors asset/tagedit shcp/shcp_sso shcp/shcp_password shcp/shcp_dav; do
             jq -e --arg c "$c" 'keys | any(startswith($c + "@"))' "$inventory" >/dev/null \
               || { echo "component missing from inventory: $c" >&2; exit 1; }
           done
@@ -88,12 +88,18 @@ jobs:
       # On the real Roundcube, over HTTP: a hand-off for another mailbox replaces the
       # open session, and a session ends with the panel session that opened it
       # (SC-webmail-sso-session-credential-bound).
+      # TinyMCE 5.10.9 has no free fix for its data-mce-*/noscript XSS advisories: the payload's
+      # washer must strip them on every path into the compose editor.
+      - name: Compose editor input is washed
+        run: php tests/editor-wash.php "$RUNNER_TEMP/assembled/payload"
+
       - name: shcp_sso replaces and ends sessions
         run: bash tests/shcp-sso/replace-session.sh "$RUNNER_TEMP/assembled/payload"
 
-      # Core patches (distribution/inputs.json "patches"): each is applied to the payload.
+      # Patches (distribution/inputs.json "patches"): each is applied to the payload.
       # elastic-viewport-allow-zoom: phones may pinch-zoom (WCAG 1.4.4, shcp-master#3338).
-      - name: Verify core patches
+      # rcmcarddav-5.1.5-shcp: a rebase that drops a hook shcp_dav fences with drops the fence (SC-737).
+      - name: Verify patches
         run: |
           set -euo pipefail
           meta="$RUNNER_TEMP/assembled/payload/skins/elastic/meta.json"
@@ -102,6 +108,13 @@ jobs:
           if grep -q 'maximum-scale' "$meta"; then
             echo "elastic still blocks pinch-zoom (maximum-scale in $meta)" >&2; exit 1
           fi
+          grep -qF '`skins/elastic/meta.json`' "$RUNNER_TEMP/assembled/payload/SHCP-CHANGES.md"
+          hooks=$(grep -oE "add_hook\('carddav_[a-z_]+'" plugins/shcp_dav/shcp_dav.php | sed -E "s/^add_hook\('//; s/'$//")
+          test -n "$hooks"
+          for hook in $hooks; do
+            grep -rqF "exec_hook('$hook'" "$RUNNER_TEMP/assembled/payload/plugins/carddav" \
+              || { echo "the assembled rcmcarddav never raises $hook, which shcp_dav registers" >&2; exit 1; }
+          done
 
       # Licence adjustments (shcp-master#1981): the substituted net_socket ships
       # with its BSD-2-Clause grant, and each omitted component is gone from both
