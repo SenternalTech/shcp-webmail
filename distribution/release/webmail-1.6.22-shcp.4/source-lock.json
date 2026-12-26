@@ -6,7 +6,7 @@
                 "MIT"
             ],
             "license_expression": "MIT",
-            "review": "",
+            "review": "Approved by the release authority (owner), 2026-12-26: preferred source and notice pinned by sha256; licence expression as recorded in REVIEW.md.",
             "preferred_source": true,
             "source": {
                 "file": "asset-asmcrypto.js-2.3.2-src.tar.gz",
@@ -24,7 +24,7 @@
                 "MIT"
             ],
             "license_expression": "MIT",
-            "review": "",
+            "review": "Approved by the release authority (owner), 2026-12-26: preferred source and notice pinned by sha256; licence expression as recorded in REVIEW.md.",
             "preferred_source": true,
             "source": {
                 "file": "asset-bn.js-4.11.8-src.tgz",
@@ -60,7 +60,7 @@
                 "MIT"
             ],
             "license_expression": "MIT",
-            "review": "",
+            "review": "Approved by the release authority (owner), 2026-12-26: preferred source and notice pinned by sha256; licence expression as recorded in REVIEW.md.",
             "preferred_source": true,
             "source": {
                 "file": "asset-brorand-1.1.0-src.tgz",
@@ -96,7 +96,7 @@
                 "MIT"
             ],
             "license_expression": "MIT",
-            "review": "",
+            "review": "Approved by the release authority (owner), 2026-12-26: preferred source and notice pinned by sha256; licence expression as recorded in REVIEW.md.",
             "preferred_source": true,
             "source": {
                 "file": "asset-composer-runtime-2.8.7-src.tar.gz",
@@ -114,7 +114,7 @@
                 "Apache-2.0 OR MPL-2.0"
             ],
             "license_expression": "MPL-2.0",
-            "review": "",
+            "review": "Approved by the release authority (owner), 2026-12-26: preferred source and notice pinned by sha256; licence expression as recorded in REVIEW.md.",
             "preferred_source": true,
             "source": {
                 "file": "asset-dompurify-2.3.8-src.tar.gz",
@@ -132,7 +132,7 @@
                 "CC-BY-SA-3.0"
             ],
             "license_expression": "CC-BY-SA-3.0",
-            "review": "",
+            "review": "Approved by the release authority (owner), 2026-12-26: preferred source and notice pinned by sha256; licence expression as recorded in REVIEW.md.",
             "preferred_source": true,
             "source": {
                 "file": "roundcube-roundcubemail-1.6.22-src.tar.gz",
@@ -150,7 +150,7 @@
                 "MIT"
             ],
             "license_expression": "MIT",
-            "review": "",
+            "review": "Approved by the release authority (owner), 2026-12-26: preferred source and notice pinned by sha256; licence expression as recorded in REVIEW.md.",
             "preferred_source": true,
             "source": {
                 "file": "asset-elliptic-6.5.1-src.tgz",
@@ -168,7 +168,7 @@
                 "MIT"
             ],
             "license_expression": "MIT",
-            "review": "",
+            "review": "Approved by the release authority (owner), 2026-12-26: preferred source and notice pinned by sha256; licence expression as recorded in REVIEW.md.",
             "preferred_source": true,
             "source": {
                 "file": "asset-email-addresses-3.1.0-src.tgz",
@@ -186,7 +186,7 @@
                 "MIT"
             ],
             "license_expression": "MIT",
-            "review": "",
+            "review": "Approved by the release authority (owner), 2026-12-26: preferred source and notice pinned by sha256; licence expression as recorded in REVIEW.md.",
             "preferred_source": true,
             "source": {
                 "file": "asset-emojilib-2.4.0-src.tgz",
@@ -205,7 +205,7 @@
                 "MIT"
             ],
             "license_expression": "OFL-1.1 AND MIT",
-            "review": "",
+            "review": "Approved by the release authority (owner), 2026-12-26: preferred source and notice pinned by sha256; licence expression as recorded in REVIEW.md.",
             "preferred_source": true,
             "source": {
                 "file": "asset-fontawesome-5.9.0-web.zip",
@@ -223,7 +223,7 @@
                 "MIT"
             ],
             "license_expression": "MIT",
-            "review": "",
+            "review": "Approved by the release authority (owner), 2026-12-26: preferred source and notice pinned by sha256; licence expression as recorded in REVIEW.md.",
             "preferred_source": true,
             "source": {
                 "file": "asset-hash.js-1.1.3-src.tgz",
@@ -241,7 +241,7 @@
                 "MIT"
             ],
             "license_expression": "MIT",
-            "review": "",
+            "review": "Approved by the release authority (owner), 2026-12-26: preferred source and notice pinned by sha256; licence expression as recorded in REVIEW.md.",
             "preferred_source": true,
             "source": {
                 "file": "asset-hmac-drbg-1.0.1-src.tgz",
@@ -259,7 +259,7 @@
                 "ISC"
             ],
             "license_expression": "ISC",
-            "review": "",
+            "review": "Approved by the release authority (owner), 2026-12-26: preferred source and notice pinned by sha256; licence expression as recorded in REVIEW.md.",
             "preferred_source": true,
             "source": {
                 "file": "asset-inherits-2.0.3-src.tgz",
@@ -277,7 +277,7 @@
                 "MIT"
             ],
             "license_expression": "MIT",
-            "review": "",
+            "review": "Approved by the release authority (owner), 2026-12-26: preferred source and notice pinned by sha256; licence expression as recorded in REVIEW.md.",
             "preferred_source": true,
             "source": {
                 "file": "asset-seek-bzip-1.0.5-git-src.tgz",
@@ -314,7 +314,7 @@
                 "GPL-3.0-or-later"
             ],
             "license_expression": "MIT AND GPL-3.0-or-later",
-            "review": "",
+            "review": "Approved by the release authority (owner), 2026-12-26: preferred source and notice pinned by sha256; licence expression as recorded in REVIEW.md.",
             "preferred_source": true,
             "source": {
                 "file": "asset-jqueryui-1.13.2-src.tar.gz",
@@ -368,7 +368,7 @@
                 "MIT"
             ],
             "license_expression": "MIT",
-            "review": "",
+            "review": "Approved by the release authority (owner), 2026-12-26: preferred source and notice pinned by sha256; licence expression as recorded in REVIEW.md.",
             "preferred_source": true,
             "source": {
                 "file": "asset-openpgp-5.0.0-src.tar.gz",
@@ -386,7 +386,7 @@
                 "MIT"
             ],
             "license_expression": "MIT",
-            "review": "",
+            "review": "Approved by the release authority (owner), 2026-12-26: preferred source and notice pinned by sha256; licence expression as recorded in REVIEW.md.",
             "preferred_source": true,
             "source": {
                 "file": "asset-minicolors-2.3.4-src.tar.gz",
@@ -404,7 +404,7 @@
                 "ISC"
             ],
             "license_expression": "ISC",
-            "review": "",
+            "review": "Approved by the release authority (owner), 2026-12-26: preferred source and notice pinned by sha256; licence expression as recorded in REVIEW.md.",
             "preferred_source": true,
             "source": {
                 "file": "asset-minimalistic-assert-1.0.0-src.tgz",
@@ -422,7 +422,7 @@
                 "MIT"
             ],
             "license_expression": "MIT",
-            "review": "",
+            "review": "Approved by the release authority (owner), 2026-12-26: preferred source and notice pinned by sha256; licence expression as recorded in REVIEW.md.",
             "preferred_source": true,
             "source": {
                 "file": "asset-minimalistic-crypto-utils-1.0.1-src.tgz",
@@ -440,7 +440,7 @@
                 "LicenseRef-Hanewinkel"
             ],
             "license_expression": "LicenseRef-Hanewinkel",
-            "review": "",
+            "review": "Approved by the release authority (owner), 2026-12-26: preferred source and notice pinned by sha256; licence expression as recorded in REVIEW.md.",
             "preferred_source": true,
             "source": {
                 "file": "asset-openpgp-5.0.0-src.tar.gz",
@@ -458,7 +458,7 @@
                 "LicenseRef-Hanewinkel"
             ],
             "license_expression": "LicenseRef-Hanewinkel",
-            "review": "",
+            "review": "Approved by the release authority (owner), 2026-12-26: preferred source and notice pinned by sha256; licence expression as recorded in REVIEW.md.",
             "preferred_source": true,
             "source": {
                 "file": "asset-openpgp-5.0.0-src.tar.gz",
@@ -476,7 +476,7 @@
                 "LicenseRef-Myers-MD5"
             ],
             "license_expression": "LicenseRef-Myers-MD5",
-            "review": "",
+            "review": "Approved by the release authority (owner), 2026-12-26: preferred source and notice pinned by sha256; licence expression as recorded in REVIEW.md.",
             "preferred_source": true,
             "source": {
                 "file": "asset-openpgp-5.0.0-src.tar.gz",
@@ -513,7 +513,7 @@
                 "Zlib"
             ],
             "license_expression": "MIT AND Zlib",
-            "review": "",
+            "review": "Approved by the release authority (owner), 2026-12-26: preferred source and notice pinned by sha256; licence expression as recorded in REVIEW.md.",
             "preferred_source": true,
             "source": {
                 "file": "asset-pako-1.0.12-src.tgz",
@@ -531,7 +531,7 @@
                 "MIT"
             ],
             "license_expression": "MIT",
-            "review": "",
+            "review": "Approved by the release authority (owner), 2026-12-26: preferred source and notice pinned by sha256; licence expression as recorded in REVIEW.md.",
             "preferred_source": true,
             "source": {
                 "file": "asset-popper-1.16.1-src.tar.gz",
@@ -549,7 +549,7 @@
                 "MIT"
             ],
             "license_expression": "MIT",
-            "review": "",
+            "review": "Approved by the release authority (owner), 2026-12-26: preferred source and notice pinned by sha256; licence expression as recorded in REVIEW.md.",
             "preferred_source": true,
             "source": {
                 "file": "asset-prism-1.29.0-src.tar.gz",
@@ -567,7 +567,7 @@
                 "MIT"
             ],
             "license_expression": "MIT",
-            "review": "",
+            "review": "Approved by the release authority (owner), 2026-12-26: preferred source and notice pinned by sha256; licence expression as recorded in REVIEW.md.",
             "preferred_source": true,
             "source": {
                 "file": "asset-promise-polyfill-6.0.2-src.tar.gz",
@@ -603,7 +603,7 @@
                 "Apache-2.0"
             ],
             "license_expression": "Apache-2.0",
-            "review": "",
+            "review": "Approved by the release authority (owner), 2026-12-26: preferred source and notice pinned by sha256; licence expression as recorded in REVIEW.md.",
             "preferred_source": true,
             "source": {
                 "file": "asset-roboto-2.137-src.tar.gz",
@@ -621,7 +621,7 @@
                 "MIT"
             ],
             "license_expression": "MIT",
-            "review": "",
+            "review": "Approved by the release authority (owner), 2026-12-26: preferred source and notice pinned by sha256; licence expression as recorded in REVIEW.md.",
             "preferred_source": true,
             "source": {
                 "file": "asset-seek-bzip-1.0.5-git-src.tgz",
@@ -639,7 +639,7 @@
                 "MIT"
             ],
             "license_expression": "MIT",
-            "review": "",
+            "review": "Approved by the release authority (owner), 2026-12-26: preferred source and notice pinned by sha256; licence expression as recorded in REVIEW.md.",
             "preferred_source": true,
             "source": {
                 "file": "asset-tinymce-5.10.9-src.tar.gz",
@@ -675,7 +675,7 @@
                 "MIT"
             ],
             "license_expression": "MIT",
-            "review": "",
+            "review": "Approved by the release authority (owner), 2026-12-26: preferred source and notice pinned by sha256; licence expression as recorded in REVIEW.md.",
             "preferred_source": true,
             "source": {
                 "file": "asset-web-stream-tools-0.0.6-src.tgz",
@@ -693,7 +693,7 @@
                 "MIT"
             ],
             "license_expression": "MIT",
-            "review": "",
+            "review": "Approved by the release authority (owner), 2026-12-26: preferred source and notice pinned by sha256; licence expression as recorded in REVIEW.md.",
             "preferred_source": true,
             "source": {
                 "file": "asset-web-streams-adapter-0.1.0-src.tar.gz",
@@ -711,7 +711,7 @@
                 "MIT"
             ],
             "license_expression": "MIT",
-            "review": "",
+            "review": "Approved by the release authority (owner), 2026-12-26: preferred source and notice pinned by sha256; licence expression as recorded in REVIEW.md.",
             "preferred_source": true,
             "source": {
                 "file": "asset-web-streams-polyfill-3.0.3-src.tar.gz",
@@ -729,7 +729,7 @@
                 "BSD-3-Clause"
             ],
             "license_expression": "BSD-3-Clause",
-            "review": "",
+            "review": "Approved by the release authority (owner), 2026-12-26: preferred source and notice pinned by sha256; licence expression as recorded in REVIEW.md.",
             "preferred_source": true,
             "source": {
                 "file": "asset-tinymce-5.10.9-src.tar.gz",
@@ -1377,16 +1377,16 @@
                 "MIT"
             ],
             "license_expression": "MIT",
-            "review": "",
+            "review": "Approved by the release authority (owner), 2026-12-26: preferred source and notice pinned by sha256; licence expression as recorded in REVIEW.md.",
             "preferred_source": true,
             "source": {
-                "file": "shcp-webmail-cb71af06f5aa-src.tar.gz",
-                "url": "https://github.com/SenternalTech/shcp-webmail/archive/cb71af06f5aa3c2a2e852b36d52f578ce818aba9.tar.gz",
-                "sha256": "ac5b5d57c55f124d08dbf2d339551fdc57f08fecbadf1147450f89c090753632"
+                "file": "shcp-webmail-2ce08be3b79d-src.tar.gz",
+                "url": "https://github.com/SenternalTech/shcp-webmail/archive/2ce08be3b79d1693e8c1b6908ab12c90e5ef1266.tar.gz",
+                "sha256": "931595a7d4e561621c38b98b80eda3b4ae005fe41d7060f9e5e20ae66f235853"
             },
             "notice": {
                 "file": "shcp-shcp_dav-1-LICENSE",
-                "url": "https://raw.githubusercontent.com/SenternalTech/shcp-webmail/cb71af06f5aa3c2a2e852b36d52f578ce818aba9/plugins/shcp_dav/LICENSE",
+                "url": "https://raw.githubusercontent.com/SenternalTech/shcp-webmail/2ce08be3b79d1693e8c1b6908ab12c90e5ef1266/plugins/shcp_dav/LICENSE",
                 "sha256": "b922ddf8f96c70741ed85a7be36630539de46d1a4724daf7e2e2db37840afd7c"
             }
         },
@@ -1395,16 +1395,16 @@
                 "MIT"
             ],
             "license_expression": "MIT",
-            "review": "",
+            "review": "Approved by the release authority (owner), 2026-12-26: preferred source and notice pinned by sha256; licence expression as recorded in REVIEW.md.",
             "preferred_source": true,
             "source": {
-                "file": "shcp-webmail-cb71af06f5aa-src.tar.gz",
-                "url": "https://github.com/SenternalTech/shcp-webmail/archive/cb71af06f5aa3c2a2e852b36d52f578ce818aba9.tar.gz",
-                "sha256": "ac5b5d57c55f124d08dbf2d339551fdc57f08fecbadf1147450f89c090753632"
+                "file": "shcp-webmail-2ce08be3b79d-src.tar.gz",
+                "url": "https://github.com/SenternalTech/shcp-webmail/archive/2ce08be3b79d1693e8c1b6908ab12c90e5ef1266.tar.gz",
+                "sha256": "931595a7d4e561621c38b98b80eda3b4ae005fe41d7060f9e5e20ae66f235853"
             },
             "notice": {
                 "file": "shcp-shcp_password-1-LICENSE",
-                "url": "https://raw.githubusercontent.com/SenternalTech/shcp-webmail/cb71af06f5aa3c2a2e852b36d52f578ce818aba9/plugins/shcp_password/LICENSE",
+                "url": "https://raw.githubusercontent.com/SenternalTech/shcp-webmail/2ce08be3b79d1693e8c1b6908ab12c90e5ef1266/plugins/shcp_password/LICENSE",
                 "sha256": "aa3ca4087d5dc1de5704f03500749a1e43abb26ac6168784ac3ebcf994c28217"
             }
         },
@@ -1413,16 +1413,16 @@
                 "MIT"
             ],
             "license_expression": "MIT",
-            "review": "",
+            "review": "Approved by the release authority (owner), 2026-12-26: preferred source and notice pinned by sha256; licence expression as recorded in REVIEW.md.",
             "preferred_source": true,
             "source": {
-                "file": "shcp-webmail-cb71af06f5aa-src.tar.gz",
-                "url": "https://github.com/SenternalTech/shcp-webmail/archive/cb71af06f5aa3c2a2e852b36d52f578ce818aba9.tar.gz",
-                "sha256": "ac5b5d57c55f124d08dbf2d339551fdc57f08fecbadf1147450f89c090753632"
+                "file": "shcp-webmail-2ce08be3b79d-src.tar.gz",
+                "url": "https://github.com/SenternalTech/shcp-webmail/archive/2ce08be3b79d1693e8c1b6908ab12c90e5ef1266.tar.gz",
+                "sha256": "931595a7d4e561621c38b98b80eda3b4ae005fe41d7060f9e5e20ae66f235853"
             },
             "notice": {
                 "file": "shcp-shcp_sso-1-LICENSE",
-                "url": "https://raw.githubusercontent.com/SenternalTech/shcp-webmail/cb71af06f5aa3c2a2e852b36d52f578ce818aba9/plugins/shcp_sso/LICENSE",
+                "url": "https://raw.githubusercontent.com/SenternalTech/shcp-webmail/2ce08be3b79d1693e8c1b6908ab12c90e5ef1266/plugins/shcp_sso/LICENSE",
                 "sha256": "dd1823c43673ef8898f7f75910604d8cc50f6434c6dc3d90d16fcbffed66a566"
             }
         },
