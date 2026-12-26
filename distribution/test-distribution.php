@@ -241,6 +241,9 @@ try {
     $bare = $lock;
     unset($bare['patches']['rcmcarddav-5.1.5-shcp.patch']['test']);
     rejected(fn() => wm_patch_series(__DIR__ . '/patches/series', $bare), 'a plugin patch without its test is refused');
+    $bare = $lock;
+    unset($bare['patches']['elastic-viewport-allow-zoom.patch']['changed']);
+    rejected(fn() => wm_patch_series(__DIR__ . '/patches/series', $bare), 'a patch without the dates it changed is refused');
     foreach (['src/A.php' => false, 'meta.json' => true] as $file => $admitted) {
         file_put_contents("$tmp/x.patch", "--- a/$file\n+++ b/$file\n@@ -1 +1,2 @@\n x\n+y\n");
         file_put_contents("$tmp/series-notice", "plugins/x x.patch\n");
