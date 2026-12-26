@@ -253,6 +253,13 @@ try {
     $changes = wm_changes_notice(__DIR__ . '/patches', $series, $lock);
     check(str_contains($changes, '`skins/elastic/meta.json`') && str_contains($changes, 'Changed: 2026-10-24'), 'SHCP-CHANGES.md names the elastic JSON file and its date');
     check(str_contains($changes, '`plugins/carddav/src/Config.php`'), 'SHCP-CHANGES.md names plugin files from the payload root');
+    foreach (['net_socket', 'html5'] as $substitute) {
+        check(str_contains($changes, "`{$lock[$substitute]['package']}` {$lock[$substitute]['replaces']} is replaced by {$lock[$substitute]['version']}"), "SHCP-CHANGES.md names the $substitute substitution");
+    }
+    foreach ($lock['omit'] as $component => $omission) {
+        check(str_contains($changes, "`{$omission['path']}` ($component) is not shipped"), "SHCP-CHANGES.md names the omission of $component");
+    }
+    check(str_contains($changes, '`installer/` and `public_html/` are not shipped'), 'SHCP-CHANGES.md names the trees the payload drops');
 
     // Hand-vendored scripts are inventoried while they ship, and a changed one stops the build.
     $bundled = wm_json(__DIR__ . '/inputs.json')['bundled'];

@@ -334,14 +334,26 @@ function wm_patch_notices(string $patch): array
 function wm_changes_notice(string $patches, array $series, array $lock): string
 {
     $text = "# Changes Senternal LLC made to this distribution\n\n"
-        . "shcp-webmail conveys Roundcube and rcmcarddav with the patches below. Each changed file that can hold a comment also carries an \"" . WM_CHANGE_NOTICE . "\" line.\n";
+        . "shcp-webmail conveys Roundcube and rcmcarddav modified as listed below: patches, substituted and omitted components, and packaging. Each patched file that can hold a comment also carries an \"" . WM_CHANGE_NOTICE . "\" line.\n";
     foreach ($series as [$target, $patch]) {
         $meta = $lock['patches'][$patch];
         $prefix = $target === '.' ? '' : "$target/";
         $files = array_map(fn(string $file) => "`$prefix$file`", wm_patch_notices("$patches/$patch"));
         $text .= "\n## $patch\n\nChanged: {$meta['changed']}\n\nFiles: " . implode(', ', $files) . "\n\n{$meta['reason']}\n";
     }
-    return $text;
+    $text .= "\n## Substituted packages\n";
+    foreach (['net_socket', 'html5'] as $substitute) {
+        $meta = $lock[$substitute];
+        $text .= "\n- `{$meta['package']}` {$meta['replaces']} is replaced by {$meta['version']} in `{$meta['path']}`, and Composer's records name the new version. {$meta['reason']} Upstream: {$meta['upstream']}. Removed when: {$meta['remove_when']}.\n";
+    }
+    $text .= "\n## Omitted components\n";
+    foreach ($lock['omit'] as $component => $omission) {
+        $text .= "\n- `{$omission['path']}` ($component) is not shipped. {$omission['reason']}\n";
+    }
+    return $text . "\n## Packaging\n\n"
+        . "- `installer/` and `public_html/` are not shipped.\n"
+        . "- `config/config.inc.php` and the `config.inc.php` of the carddav, shcp_dav, password, enigma and managesieve plugins only load the server's files under `/etc/shcp-roundcube/`.\n"
+        . "- The MIT plugins `shcp_sso`, `shcp_password` and `shcp_dav` are added, and `plugins/password/drivers/shcp.php` is a copy of shcp_password's driver.\n";
 }
 
 function wm_assemble(string $inputs, string $output): void
