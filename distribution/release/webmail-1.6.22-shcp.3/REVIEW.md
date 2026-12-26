@@ -1,12 +1,12 @@
 # webmail-1.6.22-shcp.3 source lock — review notes
 
-PARTLY REVIEWED, nothing new to approve upstream: every upstream entry in this lock is an entry the
-release authority (owner) already approved. The three `shcp/*` entries keep an empty `review` until
-they are repointed at the `webmail-1.6.22-shcp.3` tag commit (see "Before the cut"), so
-`source-audit.php` refuses this lock until then.
+REVIEWED. Every upstream entry in this lock is an entry the release authority (owner) had already
+approved. The three `shcp/*` entries point at the `webmail-1.6.22-shcp.3` tag commit
+`cb71af06f5aa3c2a2e852b36d52f578ce818aba9`, and the owner approved them on 2026-12-26.
 
 This release is webmail-1.6.22-shcp.2 (Roundcube's own login form off, masterminds/html5 2.13.0, the
-credential-bound SSO session) plus rcmcarddav 5.1.5. That bump was first prepared as
+credential-bound SSO session) plus rcmcarddav 5.1.5, and a webmail session that ends with the panel
+session that opened it (#39). That bump was first prepared as
 webmail-1.6.22-shcp.2 on shcp-webmail#30. Main released that id from #36 with rcmcarddav 5.1.3,
 so the bump moves to `.3`. The upstream entries and the owner's 2026-12-12 approval are the same.
 
@@ -44,16 +44,17 @@ review it already has:
 Each swapped entry is copied byte for byte from #30's reviewed lock (`c40ed41d`), where the licence
 texts were checked byte-identical to the entries they replace.
 
-The three `shcp/*` entries are main's, with `review` emptied: they still point at the shcp.2 commit
-`7269b4df` and are repointed at the shcp.3 tag commit before the cut.
+The three `shcp/*` entries are repointed at the shcp.3 tag commit (source archive, its sha256 and the
+notice URLs). Their three licence texts are byte-identical to shcp.2's.
 
-## Before the cut
+## At the cut (2026-12-26, build host)
 
-1. Tag the merge commit `webmail-1.6.22-shcp.3`.
-2. Repoint `shcp/shcp_dav@1`, `shcp/shcp_password@1` and `shcp/shcp_sso@1` at that commit (source
-   archive and notice URLs plus their sha256), as `docs/webmail-release-procedure.md` §0 requires.
-   Then the owner fills the three `review` strings.
-3. With the reviewed lock, `source-audit.php PAYLOAD LOCK SOURCES OUT` must accept all 48 (rc 0).
+- All 94 source and notice files matched their sha256, and `source-audit.php PAYLOAD LOCK SOURCES OUT`
+  accepts all 48 components with this lock (rc 0).
+- Payload manifest sha256 `d0049cc5b3b7b32f17945959c9c6159133b1eb255712d25b64a08fe0a73faca9`, signed by
+  the owner with the release key. Against the shcp.2 payload, only `plugins/carddav` and
+  `plugins/shcp_sso` differ.
+- Not done yet: the packages, the release set and its signature.
 
 ## Checked when drafted (2026-12-19, lane-2a)
 
