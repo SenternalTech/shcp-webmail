@@ -222,8 +222,9 @@ try {
     $locator['source']['unexpected'] = true;
     rejected(fn() => wm_validate_locator($locator), 'unknown source metadata is rejected');
 
-    // The patch series: a core patch is admitted only with its reason, upstream
-    // reference and removal condition, and no target escapes the payload.
+    // The patch series: every patch is admitted only with its reason, upstream reference,
+    // removal condition and test, gives each file it changes a change notice, and no
+    // target escapes the payload.
     $lock = wm_json(__DIR__ . '/inputs.json');
     $series = wm_patch_series(__DIR__ . '/patches/series', $lock);
     check(in_array(['.', 'elastic-viewport-allow-zoom.patch'], $series, true), 'the elastic viewport patch applies to the Roundcube tree');
@@ -234,6 +235,18 @@ try {
     $bare = $lock;
     unset($bare['patches']['elastic-viewport-allow-zoom.patch']['remove_when']);
     rejected(fn() => wm_patch_series(__DIR__ . '/patches/series', $bare), 'a core patch without its removal condition is refused');
+    $bare = $lock;
+    unset($bare['patches']['rcmcarddav-5.1.5-shcp.patch']);
+    rejected(fn() => wm_patch_series(__DIR__ . '/patches/series', $bare), 'a plugin patch without its inputs.json entry is refused');
+    $bare = $lock;
+    unset($bare['patches']['rcmcarddav-5.1.5-shcp.patch']['test']);
+    rejected(fn() => wm_patch_series(__DIR__ . '/patches/series', $bare), 'a plugin patch without its test is refused');
+    foreach (['src/A.php' => false, 'meta.json' => true] as $file => $admitted) {
+        file_put_contents("$tmp/x.patch", "--- a/$file\n+++ b/$file\n@@ -1 +1,2 @@\n x\n+y\n");
+        file_put_contents("$tmp/series-notice", "plugins/x x.patch\n");
+        $probe = fn() => wm_patch_series("$tmp/series-notice", ['patches' => ['x.patch' => ['reason' => 'r', 'upstream' => 'u', 'remove_when' => 'w', 'test' => 't']]]);
+        $admitted ? check($probe() === [['plugins/x', 'x.patch']], "a JSON-only patch needs no in-file notice: $file") : rejected($probe, "a patched file without its change notice is refused: $file");
+    }
     foreach (['../etc x.patch', '/tmp x.patch', 'plugins/../.. x.patch', 'x.patch', '. ../x.patch'] as $n => $line) {
         file_put_contents("$tmp/series-$n", "$line\n");
         rejected(fn() => wm_patch_series("$tmp/series-$n", $lock), "invalid series line is refused: $line");

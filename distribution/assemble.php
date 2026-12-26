@@ -269,10 +269,10 @@ function wm_omit(string $payload, string $component, array $omission): void
 
 /**
  * The reviewed patch series: one "TARGET PATCH" per line, TARGET a payload-relative
- * directory the patch applies in ("." is the Roundcube tree itself). A patch outside
- * plugins/ changes Roundcube core, so it is admitted only with an inputs.json
- * "patches" entry naming its reason, upstream reference and removal condition
- * (docs/webmail-distribution-plan.md: downstream patches are tracked visibly).
+ * directory the patch applies in ("." is the Roundcube tree itself). Every patch, core or
+ * plugin, needs an inputs.json "patches" entry with its reason, upstream reference, removal
+ * condition and test, and must add a WM_CHANGE_NOTICE line to each file it changes (GPL-2.0
+ * section 2(a)); JSON cannot carry one.
  *
  * @return list<array{0: string, 1: string}>
  */
@@ -288,17 +288,44 @@ function wm_patch_series(string $series, array $lock): array
             throw new RuntimeException('Invalid patch series');
         }
         [, $target, $patch] = $m;
-        if (!str_starts_with($target, 'plugins/')) {
-            $meta = $lock['patches'][$patch] ?? null;
-            foreach (['reason', 'upstream', 'remove_when'] as $field) {
-                if (!is_array($meta) || !is_string($meta[$field] ?? null) || trim($meta[$field]) === '') {
-                    throw new RuntimeException("Core patch $patch lacks its $field in inputs.json");
-                }
+        $meta = $lock['patches'][$patch] ?? null;
+        foreach (['reason', 'upstream', 'remove_when', 'test'] as $field) {
+            if (!is_array($meta) || !is_string($meta[$field] ?? null) || trim($meta[$field]) === '') {
+                throw new RuntimeException("Patch $patch lacks its $field in inputs.json");
             }
         }
+        wm_patch_notices(dirname($series) . "/$patch");
         $entries[] = [$target, $patch];
     }
     return $entries;
+}
+
+const WM_CHANGE_NOTICE = 'SHCP change notice:';
+
+function wm_patch_notices(string $patch): void
+{
+    $text = is_file($patch) ? file_get_contents($patch) : false;
+    if ($text === false) {
+        throw new RuntimeException('Patch ' . basename($patch) . ' is absent');
+    }
+    $files = [];
+    $file = null;
+    foreach (explode("\n", $text) as $line) {
+        if (preg_match('#^\+\+\+ b/(\S+)#', $line, $m)) {
+            $file = $m[1];
+            $files[$file] ??= false;
+        } elseif ($file !== null && str_starts_with($line, '+') && str_contains($line, WM_CHANGE_NOTICE)) {
+            $files[$file] = true;
+        }
+    }
+    if ($files === []) {
+        throw new RuntimeException('Patch ' . basename($patch) . ' changes no file');
+    }
+    foreach ($files as $file => $noticed) {
+        if (!$noticed && !str_ends_with($file, '.json')) {
+            throw new RuntimeException('Patch ' . basename($patch) . " gives $file no change notice");
+        }
+    }
 }
 
 function wm_assemble(string $inputs, string $output): void

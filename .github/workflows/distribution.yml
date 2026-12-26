@@ -91,9 +91,10 @@ jobs:
       - name: shcp_sso replaces and ends sessions
         run: bash tests/shcp-sso/replace-session.sh "$RUNNER_TEMP/assembled/payload"
 
-      # Core patches (distribution/inputs.json "patches"): each is applied to the payload.
+      # Patches (distribution/inputs.json "patches"): each is applied to the payload.
       # elastic-viewport-allow-zoom: phones may pinch-zoom (WCAG 1.4.4, shcp-master#3338).
-      - name: Verify core patches
+      # rcmcarddav-5.1.5-shcp: a rebase that drops a hook shcp_dav fences with drops the fence (SC-737).
+      - name: Verify patches
         run: |
           set -euo pipefail
           meta="$RUNNER_TEMP/assembled/payload/skins/elastic/meta.json"
@@ -102,6 +103,12 @@ jobs:
           if grep -q 'maximum-scale' "$meta"; then
             echo "elastic still blocks pinch-zoom (maximum-scale in $meta)" >&2; exit 1
           fi
+          hooks=$(grep -oE "add_hook\('carddav_[a-z_]+'" plugins/shcp_dav/shcp_dav.php | sed -E "s/^add_hook\('//; s/'$//")
+          test -n "$hooks"
+          for hook in $hooks; do
+            grep -rqF "exec_hook('$hook'" "$RUNNER_TEMP/assembled/payload/plugins/carddav" \
+              || { echo "the assembled rcmcarddav never raises $hook, which shcp_dav registers" >&2; exit 1; }
+          done
 
       # Licence adjustments (shcp-master#1981): the substituted net_socket ships
       # with its BSD-2-Clause grant, and each omitted component is gone from both
