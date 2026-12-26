@@ -1,7 +1,8 @@
 # webmail-1.6.22-shcp.4 source lock — review notes
 
-NOT REVIEWED YET. 36 entries have an empty `review`, and the source audit refuses the lock until
-the release authority (owner) has decided on each. The other 45 entries were already approved.
+REVIEWED. The release authority (owner) approved the 36 new entries on 2026-12-26. The other 45 entries
+were already approved. The three `shcp/*` entries point at the `webmail-1.6.22-shcp.4` release commit
+`2ce08be3b79d1693e8c1b6908ab12c90e5ef1266`.
 
 This release is webmail-1.6.22-shcp.3 plus:
 
@@ -14,14 +15,14 @@ This release is webmail-1.6.22-shcp.3 plus:
 
 shcp.3 was never published as a package. No version of any upstream component changes.
 
-## For the owner: the 36 entries to review
+## The 36 entries approved on 2026-12-26
 
 ### Nine parts with files of their own
 
 | Component | Licence | Source | Why it is safe to ship |
 |---|---|---|---|
 | asset/composer-runtime@2.8.7 | MIT | composer/composer, commit `fc06c099` (tag 2.8.7) | The small loader Composer writes next to the PHP libraries. It ships as readable source with its licence. The entry covers more than one 2.x version, see below. |
-| asset/elastic-skin@1.6.22 | CC-BY-SA-3.0 | the approved Roundcube source | Roundcube's own skin, under its own licence. It ships as readable source with its credits. **See the note below.** |
+| asset/elastic-skin@1.6.22 | CC-BY-SA-3.0 | the approved Roundcube source | Roundcube's own skin, under its own licence. It ships as readable source with its credits. See the note below. |
 | asset/fontawesome@5.9.0 | OFL-1.1 AND MIT | Font Awesome's 5.9.0 web release | The four icon fonts and the icon list are byte-identical to the official release. |
 | asset/jqueryui@1.13.2 | MIT AND GPL-3.0-or-later | jquery/jquery-ui, commit `d6c028cc` (tag 1.13.2) | Both licences fit in GPL-3.0 Roundcube, and the source of both parts ships. |
 | asset/minicolors@2.3.4 | MIT | claviska/jquery-minicolors, commit `864e5991` (tag 2.3.4) | The shipped script is byte-identical to the one in the upstream tag, next to its readable source. |
@@ -40,7 +41,7 @@ neither the shipped files nor our notices had it. The entries add the notices. N
 | **In Bootstrap** | | |
 | asset/popper@1.16.1 | MIT | floating-ui/floating-ui, commit `696f521e` (tag v1.16.1) |
 | **In TinyMCE** | | |
-| asset/dompurify@2.3.8 | MPL-2.0, **proposed** from "Apache-2.0 or MPL-2.0" | cure53/DOMPurify, commit `dc6db2c3` (tag 2.3.8) |
+| asset/dompurify@2.3.8 | MPL-2.0, chosen from "Apache-2.0 or MPL-2.0" | cure53/DOMPurify, commit `dc6db2c3` (tag 2.3.8) |
 | asset/emojilib@2.4.0 | MIT | npm package emojilib 2.4.0 |
 | asset/prism@1.29.0 | MIT | PrismJS/prism, commit `59e5a347` (tag v1.29.0) |
 | asset/promise-polyfill@6.0.2 | MIT | taylorhakes/promise-polyfill, commit `3591c457` (tag 6.0.2) |
@@ -68,7 +69,7 @@ neither the shipped files nor our notices had it. The entries add the notices. N
 | asset/web-streams-adapter@0.1.0 | MIT | MattiasBuelens/web-streams-adapter, commit `4441a8bc` (tag v0.1.0) |
 | asset/web-streams-polyfill@3.0.3 | MIT | MattiasBuelens/web-streams-polyfill, commit `69422f7b` (tag v3.0.3) |
 
-- **DOMPurify is the only component with a choice of licences.** MPL-2.0 is proposed because it allows
+- **DOMPurify is the only component with a choice of licences.** MPL-2.0 was chosen because it allows
   use together with both TinyMCE's LGPL-2.1 and Roundcube's GPL-3.0. The notice holds the full MPL-2.0
   text.
 - **How the OpenPGP.js list was made.** The shipped script is byte-identical to the official 5.0.0
@@ -91,7 +92,7 @@ neither the shipped files nor our notices had it. The entries add the notices. N
   OpenPGP.js), TinyMCE's own helper packages (Apache-2.0, whose text ships) and its icon font (part of
   the TinyMCE source).
 
-**Open:** OpenPGP.js's CAST5 file says "BSD-style license that can be found in the LICENSE file", but
+**Accepted by the owner as it is:** OpenPGP.js's CAST5 file says "BSD-style license that can be found in the LICENSE file", but
 OpenPGP.js does not carry that file. The exact text is unknown, so there is no entry. Its DES and
 Blowfish files name their authors and state no licence terms.
 
@@ -155,13 +156,15 @@ Nothing that ships uses any of these, and the installer turns on none of the plu
 
 They remain in Roundcube's upstream source archive.
 
-## At the cut: still to do
+## At the cut (2026-12-26, build host)
 
-- The three `shcp/*` entries still point at the shcp.3 commit `cb71af06`, because the release commit
-  does not exist yet. The source file name, URL and sha256 and the notice URL move to it. The three
-  licence texts are unchanged, so the notice sha256 values stay.
-- The owner's `review` text for the 36 entries.
-- The payload signature, the packages, the release set and its signature.
+- The three `shcp/*` entries moved to the release commit (source archive, its sha256 and the notice
+  URLs). The three licence texts are unchanged.
+- All 152 source and notice files matched their sha256, and `source-audit.php PAYLOAD LOCK SOURCES OUT`
+  accepts all 81 components with this lock (rc 0). With the 36 reviews empty it refused.
+- Payload manifest sha256 `119885e0172736bb61499639e6f4cb90483680fdebf67c9985551873eaa62122`, the same
+  as in the reviewed draft.
+- Not done yet: the packages, the release set and its signature.
 
 ## Checked when drafted (2026-12-26)
 
