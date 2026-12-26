@@ -64,23 +64,66 @@
       "reason": "Community TinyMCE language packs carry no license. Roundcube falls back to the built-in English editor strings.",
       "upstream": "https://github.com/tinymce/tinymce/issues/6470",
       "remove_when": "the packs gain a stated license, or SHCP ships its own editor translations"
-    }
-  },
-  "bundled": {
-    "asset/jqueryui@1.13.2": {
-      "path": "plugins/jqueryui/js/jquery-ui.min.js",
-      "sha256": "45b30930d5752603cdff2d24aa942b5bbae3168f62e74e092cd9405ff10127f7",
-      "license": "MIT"
-    },
-    "asset/minicolors@2.3.4": {
-      "path": "plugins/jqueryui/js/jquery.minicolors.min.js",
-      "sha256": "1dc889f9ae2dd9369ba94a9be0c045621a6adfeb2a8f44ba44a6dcbd3d6d48a4",
-      "license": "MIT"
     },
     "asset/tagedit@roundcube-1.6.22": {
       "path": "plugins/jqueryui/js/jquery.tagedit.js",
-      "sha256": "eeb97391abdd63e2b361d67eca979caabd8d57a0ff6841719801e2af478e8154",
-      "license": "MIT"
+      "reason": "Not used by this distribution. Only jqueryui::tagedit() loads it, and nothing that ships calls that.",
+      "upstream": "https://github.com/webworka/Tagedit",
+      "remove_when": "a plugin this distribution ships calls jqueryui::tagedit()"
+    }
+  },
+  "bundled": {
+    "asset/composer-runtime@2.8.7": {
+      "license": ["MIT"],
+      "files": {
+        "vendor/composer/ClassLoader.php": "d4b2313e562edf942838ec316d983c1a3459ca67da3e5658e861200b0b3693c2",
+        "vendor/composer/InstalledVersions.php": "1e4525198301d1ed1f87ac3df2a8555a6f139f8df30a703d0b775a61963c96e4",
+        "vendor/composer/LICENSE": "c8cce4b6b9729f264ffdf9296d505d63432497feeed1f586d1902b942197e024",
+        "plugins/carddav/vendor/composer/ClassLoader.php": "d4b2313e562edf942838ec316d983c1a3459ca67da3e5658e861200b0b3693c2",
+        "plugins/carddav/vendor/composer/InstalledVersions.php": "ea5a4b15026b0ac62f729994780823665b58348ed091b2e77bf321f978cd6470",
+        "plugins/carddav/vendor/composer/LICENSE": "7855ac293067aebe7e51afdd23b9dea54b8be24187dbecc9b9142581c37f596c"
+      }
+    },
+    "asset/elastic-skin@1.6.22": {
+      "license": ["CC-BY-SA-3.0"],
+      "files": {
+        "skins/elastic/README.md": "9e8cd9e1c63e6f8c78ad11dc8be1de9e0b7610ebb151078549fb068f9f2859d1"
+      }
+    },
+    "asset/fontawesome@5.9.0": {
+      "license": ["OFL-1.1", "MIT"],
+      "files": {
+        "skins/elastic/fonts/fa-regular-400.woff": "684157e40f7ee2429707a23d5b77d2c71c5d23f26a9d82839275ff984d13053b",
+        "skins/elastic/fonts/fa-regular-400.woff2": "6a16c04229bc2b4da226eb97e68d94f49ba6437b7b5e16c14a101b21a29384e9",
+        "skins/elastic/fonts/fa-solid-900.woff": "c1450cddfd98668e6e593e2d26f11b4c43faaccb5f033b0b50ea6f1ce7bf4b58",
+        "skins/elastic/fonts/fa-solid-900.woff2": "cd398be1a91817126cef10224738e624358edf6f08043abad7e60c1aaeccc8d0",
+        "skins/elastic/styles/fontawesome.less": "9bda4001280e97cce5a2eef6930da24f5458faec074b8a6a518c018053cab044"
+      }
+    },
+    "asset/jqueryui@1.13.2": {
+      "license": ["MIT", "GPL-3.0-or-later"],
+      "files": {
+        "plugins/jqueryui/js/jquery-ui.min.js": "45b30930d5752603cdff2d24aa942b5bbae3168f62e74e092cd9405ff10127f7"
+      }
+    },
+    "asset/minicolors@2.3.4": {
+      "license": ["MIT"],
+      "files": {
+        "plugins/jqueryui/js/jquery.minicolors.min.js": "1dc889f9ae2dd9369ba94a9be0c045621a6adfeb2a8f44ba44a6dcbd3d6d48a4"
+      }
+    },
+    "asset/roboto@2.137": {
+      "license": ["Apache-2.0"],
+      "files": {
+        "skins/elastic/fonts/roboto-v29-italic-700.woff": "98bb5476c4b682b89badc6ac99abc9b226c6dc1c7e40ff355e09bf948a303e92",
+        "skins/elastic/fonts/roboto-v29-italic-700.woff2": "5e840e32c6d56505f8d911dac2911dcf51e7d953317a71a7df26e80a5cc308f4",
+        "skins/elastic/fonts/roboto-v29-italic.woff": "b78057a40da921a62c4dcb45909b3cd9df40a9087fb33f1f43ef19df182a7283",
+        "skins/elastic/fonts/roboto-v29-italic.woff2": "d81cea0747b72749235dbf26147ef5f8391f9b5c30497b6fb2d1881486512d4d",
+        "skins/elastic/fonts/roboto-v29-regular-700.woff": "61e16263ed1227e721bffd26891b13a4d07c5140249fa78f297b51845ee169db",
+        "skins/elastic/fonts/roboto-v29-regular-700.woff2": "be54ac8b9843afcd92dea7b3e72306efec71ba3b6365f679f179c7ca4a0aea9f",
+        "skins/elastic/fonts/roboto-v29-regular.woff": "55110586d3719c3e8bdaa21f06e4cc1c0a7451abbae662344cbd4411536b585f",
+        "skins/elastic/fonts/roboto-v29-regular.woff2": "659a8dee04b272c247129ff6513d23c16f4f9c183b5d64e7347815af8861a2a4"
+      }
     }
   },
   "patches": {

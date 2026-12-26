@@ -37,6 +37,61 @@
                 "sha256": "a3f2fe2ac6b471aa80c737c5d283dd049bdc903a73835ee6d4d2cac02fdd53bf"
             }
         },
+        "asset/composer-runtime@2.8.7": {
+            "declared_licenses": [
+                "MIT"
+            ],
+            "license_expression": "MIT",
+            "review": "",
+            "preferred_source": true,
+            "source": {
+                "file": "asset-composer-runtime-2.8.7-src.tar.gz",
+                "url": "https://github.com/composer/composer/archive/fc06c099955929ac67270d169e8b5fb83ad53807.tar.gz",
+                "sha256": "e5e168dcbfd26a94d738c9d55bdff97bf8d1c1b3018d91ec9c8b26dfd9d32224"
+            },
+            "notice": {
+                "file": "asset-composer-runtime-2.8.7-LICENSE",
+                "url": "https://raw.githubusercontent.com/composer/composer/fc06c099955929ac67270d169e8b5fb83ad53807/LICENSE",
+                "sha256": "7855ac293067aebe7e51afdd23b9dea54b8be24187dbecc9b9142581c37f596c"
+            }
+        },
+        "asset/elastic-skin@1.6.22": {
+            "declared_licenses": [
+                "CC-BY-SA-3.0"
+            ],
+            "license_expression": "CC-BY-SA-3.0",
+            "review": "",
+            "preferred_source": true,
+            "source": {
+                "file": "roundcube-roundcubemail-1.6.22-src.tar.gz",
+                "url": "https://github.com/roundcube/roundcubemail/archive/309b1e8283c48b92c847a0c987d26f40f9d8342e.tar.gz",
+                "sha256": "8f93d126b905341275133b98086ebf52a9e3745a19d27a867296a0deba2a3a01"
+            },
+            "notice": {
+                "file": "asset-elastic-skin-1.6.22-README.md",
+                "url": "https://raw.githubusercontent.com/roundcube/roundcubemail/309b1e8283c48b92c847a0c987d26f40f9d8342e/skins/elastic/README.md",
+                "sha256": "9e8cd9e1c63e6f8c78ad11dc8be1de9e0b7610ebb151078549fb068f9f2859d1"
+            }
+        },
+        "asset/fontawesome@5.9.0": {
+            "declared_licenses": [
+                "OFL-1.1",
+                "MIT"
+            ],
+            "license_expression": "OFL-1.1 AND MIT",
+            "review": "",
+            "preferred_source": true,
+            "source": {
+                "file": "asset-fontawesome-5.9.0-web.zip",
+                "url": "https://github.com/FortAwesome/Font-Awesome/releases/download/5.9.0/fontawesome-free-5.9.0-web.zip",
+                "sha256": "800b9aea20e4ae9425b6b8f593d14fbf6a92856abbc22b90f32148097e167f45"
+            },
+            "notice": {
+                "file": "asset-fontawesome-5.9.0-LICENSE.txt",
+                "url": "https://raw.githubusercontent.com/FortAwesome/Font-Awesome/af620534bfc3c2d4cbefcfeec29603bbe7809e64/LICENSE.txt",
+                "sha256": "9b914eae88817d63b576eab5aafde7068c7a1abae125d7cdfb034f1da43a9afc"
+            }
+        },
         "asset/jquery@3.5.1": {
             "declared_licenses": [
                 "MIT"
@@ -57,7 +112,8 @@
         },
         "asset/jqueryui@1.13.2": {
             "declared_licenses": [
-                "MIT"
+                "MIT",
+                "GPL-3.0-or-later"
             ],
             "license_expression": "MIT AND GPL-3.0-or-later",
             "review": "",
@@ -163,22 +219,22 @@
                 "sha256": "12ac5047f2af0522f06798b1589ffc4599bc29c91f954d7874e0320634e777c0"
             }
         },
-        "asset/tagedit@roundcube-1.6.22": {
+        "asset/roboto@2.137": {
             "declared_licenses": [
-                "MIT"
+                "Apache-2.0"
             ],
-            "license_expression": "MIT",
+            "license_expression": "Apache-2.0",
             "review": "",
             "preferred_source": true,
             "source": {
-                "file": "asset-tagedit-roundcube-1.6.22-jquery.tagedit.js",
-                "url": "https://raw.githubusercontent.com/roundcube/roundcubemail/309b1e8283c48b92c847a0c987d26f40f9d8342e/plugins/jqueryui/js/jquery.tagedit.js",
-                "sha256": "eeb97391abdd63e2b361d67eca979caabd8d57a0ff6841719801e2af478e8154"
+                "file": "asset-roboto-2.137-src.tar.gz",
+                "url": "https://github.com/googlefonts/roboto-2/archive/78764ede86ddcdedb42eb9d63c3b24bd8035bb3e.tar.gz",
+                "sha256": "479b32f0c18c348c79d6198099e85af97c54792f740445ec48a94551822d493e"
             },
             "notice": {
-                "file": "asset-tagedit-roundcube-1.6.22-notice-jquery.tagedit.js",
-                "url": "https://raw.githubusercontent.com/roundcube/roundcubemail/309b1e8283c48b92c847a0c987d26f40f9d8342e/plugins/jqueryui/js/jquery.tagedit.js",
-                "sha256": "eeb97391abdd63e2b361d67eca979caabd8d57a0ff6841719801e2af478e8154"
+                "file": "asset-roboto-2.137-LICENSE",
+                "url": "https://raw.githubusercontent.com/googlefonts/roboto-2/78764ede86ddcdedb42eb9d63c3b24bd8035bb3e/LICENSE",
+                "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
             }
         },
         "asset/tinymce@5.10.9": {

@@ -258,10 +258,13 @@ function wm_substitute_package(string $inputs, string $output, string $payload, 
 
 function wm_omit(string $payload, string $component, array $omission): void
 {
-    if (!is_dir("$payload/{$omission['path']}")) {
+    // An exact path: one directory or one file, never a pattern.
+    $target = "$payload/{$omission['path']}";
+    if (is_dir($target)) {
+        wm_remove_tree($target);
+    } elseif (!is_file($target) || !unlink($target)) {
         throw new RuntimeException('Omitted component is not in the upstream payload: ' . $component);
     }
-    wm_remove_tree("$payload/{$omission['path']}");
     if (isset($omission['package'])) {
         wm_installed_package($payload, $omission['package'], null);
     }
