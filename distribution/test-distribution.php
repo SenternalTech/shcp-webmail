@@ -263,12 +263,29 @@ try {
 
     // Hand-vendored scripts are inventoried while they ship, and a changed one stops the build.
     $bundled = wm_json(__DIR__ . '/inputs.json')['bundled'];
-    $jqueryui = $bundled['asset/jqueryui@1.13.2']['path'];
+    $jqueryui = array_key_first($bundled['asset/jqueryui@1.13.2']['files']);
     mkdir(dirname("$tmp/omit/$jqueryui"), 0755, true);
     file_put_contents("$tmp/omit/$jqueryui", 'jQuery UI, another build');
     rejected(fn() => wm_components("$tmp/omit"), 'a changed bundled script blocks the inventory');
     unlink("$tmp/omit/$jqueryui");
     check(!array_intersect_key(wm_components("$tmp/omit"), $bundled), 'a bundled script that does not ship is not inventoried');
+    foreach ($bundled as $id => $bundle) {
+        check($bundle['files'] !== [] && array_is_list($bundle['license']) && $bundle['license'] !== [], "$id names its files and licences");
+    }
+
+    // An omission names one directory or one file, exactly.
+    mkdir("$tmp/single/js", 0755, true);
+    file_put_contents("$tmp/single/js/used.js", 'used');
+    file_put_contents("$tmp/single/js/unused.js", 'unused');
+    wm_omit("$tmp/single", 'asset/unused@1', ['path' => 'js/unused.js']);
+    check(scandir("$tmp/single/js") === ['.', '..', 'used.js'], 'an omitted file is removed and its neighbour stays');
+    rejected(fn() => wm_omit("$tmp/single", 'asset/unused@1', ['path' => 'js/unused.js']), 'an omitted file that is not in the input stops the build');
+    rejected(fn() => wm_omit("$tmp/single", 'asset/unused@1', ['path' => 'js/*.js']), 'an omission is not a pattern');
+    check(is_file("$tmp/single/js/used.js"), 'a refused omission removes nothing');
+    $tagedit = $omitted['asset/tagedit@roundcube-1.6.22']['path'];
+    file_put_contents("$tmp/omit/$tagedit", 'still here');
+    rejected(fn() => wm_components("$tmp/omit"), 'an omitted file still on disk blocks the inventory');
+    unlink("$tmp/omit/$tagedit");
     foreach (['../etc x.patch', '/tmp x.patch', 'plugins/../.. x.patch', 'x.patch', '. ../x.patch'] as $n => $line) {
         file_put_contents("$tmp/series-$n", "$line\n");
         rejected(fn() => wm_patch_series("$tmp/series-$n", $lock), "invalid series line is refused: $line");
