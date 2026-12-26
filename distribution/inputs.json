@@ -67,12 +67,48 @@
     },
     "asset/tagedit@roundcube-1.6.22": {
       "path": "plugins/jqueryui/js/jquery.tagedit.js",
-      "reason": "Not used by this distribution. Only jqueryui::tagedit() loads it, and nothing that ships calls that.",
+      "reason": "Not used by this distribution.",
       "upstream": "https://github.com/webworka/Tagedit",
       "remove_when": "a plugin this distribution ships calls jqueryui::tagedit()"
+    },
+    "asset/newmail_notifier@1.6.22": {
+      "path": "plugins/newmail_notifier",
+      "reason": "Not used by this distribution.",
+      "upstream": "https://github.com/roundcube/roundcubemail/tree/1.6.22/plugins/newmail_notifier",
+      "remove_when": "this distribution turns the plugin on"
+    },
+    "asset/http_authentication@1.6.22": {
+      "path": "plugins/http_authentication",
+      "reason": "Not used by this distribution.",
+      "upstream": "https://github.com/roundcube/roundcubemail/tree/1.6.22/plugins/http_authentication",
+      "remove_when": "this distribution turns the plugin on"
+    },
+    "asset/password-directadmin@1.6.22": {
+      "path": "plugins/password/drivers/directadmin.php",
+      "reason": "Not used by this distribution.",
+      "upstream": "https://github.com/roundcube/roundcubemail/tree/1.6.22/plugins/password/drivers/directadmin.php",
+      "remove_when": "this distribution uses the driver"
     }
   },
   "bundled": {
+    "asset/asmcrypto.js@2.3.2": {
+      "license": ["MIT"],
+      "files": {
+        "plugins/enigma/openpgp.min.js": "345332d807f4125c362d5ccc9bf98397f6c9ca35d7fdbea07ccd9def4264e190"
+      }
+    },
+    "asset/bn.js@4.11.8": {
+      "license": ["MIT"],
+      "files": {
+        "plugins/enigma/openpgp.min.js": "345332d807f4125c362d5ccc9bf98397f6c9ca35d7fdbea07ccd9def4264e190"
+      }
+    },
+    "asset/brorand@1.1.0": {
+      "license": ["MIT"],
+      "files": {
+        "plugins/enigma/openpgp.min.js": "345332d807f4125c362d5ccc9bf98397f6c9ca35d7fdbea07ccd9def4264e190"
+      }
+    },
     "asset/composer-runtime@2.8.7": {
       "license": ["MIT"],
       "files": {
@@ -84,10 +120,37 @@
         "plugins/carddav/vendor/composer/LICENSE": "7855ac293067aebe7e51afdd23b9dea54b8be24187dbecc9b9142581c37f596c"
       }
     },
+    "asset/dompurify@2.3.8": {
+      "license": ["Apache-2.0 OR MPL-2.0"],
+      "files": {
+        "program/js/tinymce/themes/silver/theme.min.js": "05f5cf013cd5b6c793f9d5f745350088d3c5686ba001197b7ce2e1cb8c961f99"
+      }
+    },
     "asset/elastic-skin@1.6.22": {
       "license": ["CC-BY-SA-3.0"],
       "files": {
         "skins/elastic/README.md": "9e8cd9e1c63e6f8c78ad11dc8be1de9e0b7610ebb151078549fb068f9f2859d1"
+      }
+    },
+    "asset/elliptic@6.5.1": {
+      "license": ["MIT"],
+      "files": {
+        "plugins/enigma/openpgp.min.js": "345332d807f4125c362d5ccc9bf98397f6c9ca35d7fdbea07ccd9def4264e190"
+      }
+    },
+    "asset/email-addresses@3.1.0": {
+      "license": ["MIT"],
+      "files": {
+        "plugins/enigma/openpgp.min.js": "345332d807f4125c362d5ccc9bf98397f6c9ca35d7fdbea07ccd9def4264e190"
+      }
+    },
+    "asset/emojilib@2.4.0": {
+      "license": ["MIT"],
+      "files": {
+        "program/js/tinymce/plugins/emoticons/js/emojiimages.js": "498c4614b7363884c469599aed4290a30c8eb2eebbbf07d5bb16886d8090aa43",
+        "program/js/tinymce/plugins/emoticons/js/emojiimages.min.js": "39ede17a1386121cbd7a543ab27a27f2b4dd79c7873377bea577fc0c9e942a8b",
+        "program/js/tinymce/plugins/emoticons/js/emojis.js": "2f086a646d26f121f214f9de1df8c2ac45020e40dba0cbe4d8fd31b1df3381d7",
+        "program/js/tinymce/plugins/emoticons/js/emojis.min.js": "57bb9d32b2a696c30269a8af59d2d13ca7724e501bd054986c9702069acb9b0b"
       }
     },
     "asset/fontawesome@5.9.0": {
@@ -100,16 +163,109 @@
         "skins/elastic/styles/fontawesome.less": "9bda4001280e97cce5a2eef6930da24f5458faec074b8a6a518c018053cab044"
       }
     },
+    "asset/hash.js@1.1.3": {
+      "license": ["MIT"],
+      "files": {
+        "plugins/enigma/openpgp.min.js": "345332d807f4125c362d5ccc9bf98397f6c9ca35d7fdbea07ccd9def4264e190"
+      }
+    },
+    "asset/hmac-drbg@1.0.1": {
+      "license": ["MIT"],
+      "files": {
+        "plugins/enigma/openpgp.min.js": "345332d807f4125c362d5ccc9bf98397f6c9ca35d7fdbea07ccd9def4264e190"
+      }
+    },
+    "asset/inherits@2.0.3": {
+      "license": ["ISC"],
+      "files": {
+        "plugins/enigma/openpgp.min.js": "345332d807f4125c362d5ccc9bf98397f6c9ca35d7fdbea07ccd9def4264e190"
+      }
+    },
+    "asset/jbzip2-crc32@seek-bzip-1.0.5-git": {
+      "license": ["MIT"],
+      "files": {
+        "plugins/enigma/openpgp.min.js": "345332d807f4125c362d5ccc9bf98397f6c9ca35d7fdbea07ccd9def4264e190"
+      }
+    },
     "asset/jqueryui@1.13.2": {
       "license": ["MIT", "GPL-3.0-or-later"],
       "files": {
-        "plugins/jqueryui/js/jquery-ui.min.js": "45b30930d5752603cdff2d24aa942b5bbae3168f62e74e092cd9405ff10127f7"
+        "plugins/jqueryui/js/jquery-ui.min.js": "45b30930d5752603cdff2d24aa942b5bbae3168f62e74e092cd9405ff10127f7",
+        "plugins/jqueryui/themes/elastic/jquery-ui.css": "5587d48bf92e77d6abf71c25f39e248e6bc2e168595128b516b733e65eba1101",
+        "plugins/jqueryui/themes/elastic/jquery-ui.min.css": "aad541bcbd68b5ea0300c91b804637a2706e983a46d93546b109e6f322869107",
+        "plugins/jqueryui/themes/elastic/images/ui-icons_444444_256x240.png": "ac46fdca791b12f13f063da5913e64cfcb0485afcac7cf1b577cc51f6a2a23ce",
+        "plugins/jqueryui/themes/elastic/images/ui-icons_777777_256x240.png": "165b57254e3339e467c729c88424bc129ed3bd5c4e6fe6f6525d2f083569c523"
+      }
+    },
+    "asset/miller-rabin@4.0.1": {
+      "license": ["MIT"],
+      "files": {
+        "plugins/enigma/openpgp.min.js": "345332d807f4125c362d5ccc9bf98397f6c9ca35d7fdbea07ccd9def4264e190"
       }
     },
     "asset/minicolors@2.3.4": {
       "license": ["MIT"],
       "files": {
-        "plugins/jqueryui/js/jquery.minicolors.min.js": "1dc889f9ae2dd9369ba94a9be0c045621a6adfeb2a8f44ba44a6dcbd3d6d48a4"
+        "plugins/jqueryui/js/jquery.minicolors.min.js": "1dc889f9ae2dd9369ba94a9be0c045621a6adfeb2a8f44ba44a6dcbd3d6d48a4",
+        "plugins/jqueryui/themes/elastic/jquery.minicolors.css": "62028355f7a86ec963e7261b0db7231079213caf00dea4b7ecbb85091c049274",
+        "plugins/jqueryui/themes/elastic/jquery.minicolors.min.css": "18546f5cc945208d5a15f2908e3e1f1d0b3511369a6a4b2042bea9c8e54fdf40",
+        "plugins/jqueryui/themes/elastic/images/jquery.minicolors.png": "a70bb7e086d845e9fa52b74ad102c26e1c879d425c997eda656039ca4a95496c"
+      }
+    },
+    "asset/minimalistic-assert@1.0.0": {
+      "license": ["ISC"],
+      "files": {
+        "plugins/enigma/openpgp.min.js": "345332d807f4125c362d5ccc9bf98397f6c9ca35d7fdbea07ccd9def4264e190"
+      }
+    },
+    "asset/minimalistic-crypto-utils@1.0.1": {
+      "license": ["MIT"],
+      "files": {
+        "plugins/enigma/openpgp.min.js": "345332d807f4125c362d5ccc9bf98397f6c9ca35d7fdbea07ccd9def4264e190"
+      }
+    },
+    "asset/openpgp-base64@5.0.0": {
+      "license": ["LicenseRef-Hanewinkel"],
+      "files": {
+        "plugins/enigma/openpgp.min.js": "345332d807f4125c362d5ccc9bf98397f6c9ca35d7fdbea07ccd9def4264e190"
+      }
+    },
+    "asset/openpgp-cfb@5.0.0": {
+      "license": ["LicenseRef-Hanewinkel"],
+      "files": {
+        "plugins/enigma/openpgp.min.js": "345332d807f4125c362d5ccc9bf98397f6c9ca35d7fdbea07ccd9def4264e190"
+      }
+    },
+    "asset/openpgp-md5@5.0.0": {
+      "license": ["LicenseRef-Myers-MD5"],
+      "files": {
+        "plugins/enigma/openpgp.min.js": "345332d807f4125c362d5ccc9bf98397f6c9ca35d7fdbea07ccd9def4264e190"
+      }
+    },
+    "asset/pako@1.0.12": {
+      "license": ["MIT", "Zlib"],
+      "files": {
+        "plugins/enigma/openpgp.min.js": "345332d807f4125c362d5ccc9bf98397f6c9ca35d7fdbea07ccd9def4264e190"
+      }
+    },
+    "asset/popper@1.16.1": {
+      "license": ["MIT"],
+      "files": {
+        "skins/elastic/deps/bootstrap.bundle.min.js": "19b51730c10082760e6d9b82c1342e60855f98d2666c64e4eb758d26b1a0c840"
+      }
+    },
+    "asset/prism@1.29.0": {
+      "license": ["MIT"],
+      "files": {
+        "program/js/tinymce/plugins/codesample/plugin.min.js": "2259133ad05e1690cb479fd270193fa560462ac382dddded37059f5fa9260802"
+      }
+    },
+    "asset/promise-polyfill@6.0.2": {
+      "license": ["MIT"],
+      "files": {
+        "program/js/tinymce/plugins/imagetools/plugin.min.js": "d6993e4195cf8098114f3024c8c556a9aaee2ad2249150ac84d9b5230f076dbb",
+        "program/js/tinymce/themes/silver/theme.min.js": "05f5cf013cd5b6c793f9d5f745350088d3c5686ba001197b7ce2e1cb8c961f99",
+        "program/js/tinymce/tinymce.min.js": "3c3041cb95a1c979ee2205901cf1c670a36c192ef089e6f63b94beabef386c30"
       }
     },
     "asset/roboto@2.137": {
@@ -123,6 +279,42 @@
         "skins/elastic/fonts/roboto-v29-regular-700.woff2": "be54ac8b9843afcd92dea7b3e72306efec71ba3b6365f679f179c7ca4a0aea9f",
         "skins/elastic/fonts/roboto-v29-regular.woff": "55110586d3719c3e8bdaa21f06e4cc1c0a7451abbae662344cbd4411536b585f",
         "skins/elastic/fonts/roboto-v29-regular.woff2": "659a8dee04b272c247129ff6513d23c16f4f9c183b5d64e7347815af8861a2a4"
+      }
+    },
+    "asset/seek-bzip@1.0.5-git": {
+      "license": ["MIT"],
+      "files": {
+        "plugins/enigma/openpgp.min.js": "345332d807f4125c362d5ccc9bf98397f6c9ca35d7fdbea07ccd9def4264e190"
+      }
+    },
+    "asset/sizzle@tinymce-5.10.9": {
+      "license": ["MIT"],
+      "files": {
+        "program/js/tinymce/tinymce.min.js": "3c3041cb95a1c979ee2205901cf1c670a36c192ef089e6f63b94beabef386c30"
+      }
+    },
+    "asset/web-stream-tools@0.0.6": {
+      "license": ["MIT"],
+      "files": {
+        "plugins/enigma/openpgp.min.js": "345332d807f4125c362d5ccc9bf98397f6c9ca35d7fdbea07ccd9def4264e190"
+      }
+    },
+    "asset/web-streams-adapter@0.1.0": {
+      "license": ["MIT"],
+      "files": {
+        "plugins/enigma/openpgp.min.js": "345332d807f4125c362d5ccc9bf98397f6c9ca35d7fdbea07ccd9def4264e190"
+      }
+    },
+    "asset/web-streams-polyfill@3.0.3": {
+      "license": ["MIT"],
+      "files": {
+        "plugins/enigma/openpgp.min.js": "345332d807f4125c362d5ccc9bf98397f6c9ca35d7fdbea07ccd9def4264e190"
+      }
+    },
+    "asset/yui-wordbreak@tinymce-5.10.9": {
+      "license": ["BSD-3-Clause"],
+      "files": {
+        "program/js/tinymce/plugins/wordcount/plugin.min.js": "7b59f6d1fd0047cf530d9358dcbb7af7cc8982ab52642d230e10b0534ef1480e"
       }
     }
   },

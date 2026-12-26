@@ -1,6 +1,42 @@
 {
     "format": 1,
     "components": {
+        "asset/asmcrypto.js@2.3.2": {
+            "declared_licenses": [
+                "MIT"
+            ],
+            "license_expression": "MIT",
+            "review": "",
+            "preferred_source": true,
+            "source": {
+                "file": "asset-asmcrypto.js-2.3.2-src.tar.gz",
+                "url": "https://github.com/openpgpjs/asmcrypto.js/archive/62f097803ae0d3885ca011d5caf96adc66090388.tar.gz",
+                "sha256": "0732b71140a2b8f0fa7f6559760cfc3e72cc96ddb6406950b118e1dc69c178a3"
+            },
+            "notice": {
+                "file": "asset-asmcrypto.js-2.3.2-LICENSE",
+                "url": "https://raw.githubusercontent.com/openpgpjs/asmcrypto.js/62f097803ae0d3885ca011d5caf96adc66090388/LICENSE",
+                "sha256": "b15eedd6c07e8ef10dd527b1287be951a3c64b0d20dd79271d33b3dedd2e7c21"
+            }
+        },
+        "asset/bn.js@4.11.8": {
+            "declared_licenses": [
+                "MIT"
+            ],
+            "license_expression": "MIT",
+            "review": "",
+            "preferred_source": true,
+            "source": {
+                "file": "asset-bn.js-4.11.8-src.tgz",
+                "url": "https://registry.npmjs.org/bn.js/-/bn.js-4.11.8.tgz",
+                "sha256": "43e267b9c7c2dbf71c32e9b6077c10ac4c22cb222145ca075072583c1c7d96a0"
+            },
+            "notice": {
+                "file": "asset-bn.js-4.11.8-README.md",
+                "url": "https://cdn.jsdelivr.net/npm/bn.js@4.11.8/README.md",
+                "sha256": "0eaf92f2cb5908bc1f23db0752dbf41dea935d60e2112eb448a2620b7fc3d234"
+            }
+        },
         "asset/bootstrap@4.5.3": {
             "declared_licenses": [
                 "MIT"
@@ -17,6 +53,24 @@
                 "file": "asset-bootstrap-4.5.3-LICENSE",
                 "url": "https://raw.githubusercontent.com/twbs/bootstrap/a716fb03f965dc0846df479e14388b1b4b93d7ce/LICENSE",
                 "sha256": "9b2ce2d9793f14f0fb1a77ce64961acc1157fb25858156c47139491107970acb"
+            }
+        },
+        "asset/brorand@1.1.0": {
+            "declared_licenses": [
+                "MIT"
+            ],
+            "license_expression": "MIT",
+            "review": "",
+            "preferred_source": true,
+            "source": {
+                "file": "asset-brorand-1.1.0-src.tgz",
+                "url": "https://registry.npmjs.org/brorand/-/brorand-1.1.0.tgz",
+                "sha256": "6add0656db12f5694a96d922916edf764f1a52ee332e2773271733a38fa51225"
+            },
+            "notice": {
+                "file": "asset-brorand-1.1.0-README.md",
+                "url": "https://cdn.jsdelivr.net/npm/brorand@1.1.0/README.md",
+                "sha256": "d506a235e27d2912c7c93be50beaaffaa9cd11e5c3852acc08362005108b61dc"
             }
         },
         "asset/codemirror@5.58.3": {
@@ -55,6 +109,24 @@
                 "sha256": "7855ac293067aebe7e51afdd23b9dea54b8be24187dbecc9b9142581c37f596c"
             }
         },
+        "asset/dompurify@2.3.8": {
+            "declared_licenses": [
+                "Apache-2.0 OR MPL-2.0"
+            ],
+            "license_expression": "MPL-2.0",
+            "review": "",
+            "preferred_source": true,
+            "source": {
+                "file": "asset-dompurify-2.3.8-src.tar.gz",
+                "url": "https://github.com/cure53/DOMPurify/archive/dc6db2c34727a8dd2a9c678cc64c5602d1ac6e94.tar.gz",
+                "sha256": "1633c742204a8c22c8678de2ae9dc40e8abdf539471495bf036fbb07fcd94308"
+            },
+            "notice": {
+                "file": "asset-dompurify-2.3.8-LICENSE",
+                "url": "https://raw.githubusercontent.com/cure53/DOMPurify/dc6db2c34727a8dd2a9c678cc64c5602d1ac6e94/LICENSE",
+                "sha256": "8b6902e953e2eb2876412a4ba75291758b77e88e220962e3423af4d080db1a59"
+            }
+        },
         "asset/elastic-skin@1.6.22": {
             "declared_licenses": [
                 "CC-BY-SA-3.0"
@@ -71,6 +143,60 @@
                 "file": "asset-elastic-skin-1.6.22-README.md",
                 "url": "https://raw.githubusercontent.com/roundcube/roundcubemail/309b1e8283c48b92c847a0c987d26f40f9d8342e/skins/elastic/README.md",
                 "sha256": "9e8cd9e1c63e6f8c78ad11dc8be1de9e0b7610ebb151078549fb068f9f2859d1"
+            }
+        },
+        "asset/elliptic@6.5.1": {
+            "declared_licenses": [
+                "MIT"
+            ],
+            "license_expression": "MIT",
+            "review": "",
+            "preferred_source": true,
+            "source": {
+                "file": "asset-elliptic-6.5.1-src.tgz",
+                "url": "https://registry.npmjs.org/@openpgp/elliptic/-/elliptic-6.5.1.tgz",
+                "sha256": "020c8ea8ad5c96aca2d36ed049848ac59206d303e2b927943d699d1d35dcd255"
+            },
+            "notice": {
+                "file": "asset-elliptic-6.5.1-README.md",
+                "url": "https://cdn.jsdelivr.net/npm/@openpgp/elliptic@6.5.1/README.md",
+                "sha256": "361389f7c5c5e493c2af0e89333b4dce12cf6f4c8901b30f035475d2c0215473"
+            }
+        },
+        "asset/email-addresses@3.1.0": {
+            "declared_licenses": [
+                "MIT"
+            ],
+            "license_expression": "MIT",
+            "review": "",
+            "preferred_source": true,
+            "source": {
+                "file": "asset-email-addresses-3.1.0-src.tgz",
+                "url": "https://registry.npmjs.org/email-addresses/-/email-addresses-3.1.0.tgz",
+                "sha256": "81f0d6aadfe82cc5cbe99a7dde26283fb0e3f29bf8446345bc020cc7975aa897"
+            },
+            "notice": {
+                "file": "asset-email-addresses-3.1.0-LICENSE",
+                "url": "https://cdn.jsdelivr.net/npm/email-addresses@3.1.0/LICENSE",
+                "sha256": "a4800665ab471dc46aa52fe244f9934f01c1690497cfb1566b2847993646fe3e"
+            }
+        },
+        "asset/emojilib@2.4.0": {
+            "declared_licenses": [
+                "MIT"
+            ],
+            "license_expression": "MIT",
+            "review": "",
+            "preferred_source": true,
+            "source": {
+                "file": "asset-emojilib-2.4.0-src.tgz",
+                "url": "https://registry.npmjs.org/emojilib/-/emojilib-2.4.0.tgz",
+                "sha256": "b005c01552a28721130c693f9ac0445964982340fe3fbd3a17d5c9399f1fa6be"
+            },
+            "notice": {
+                "file": "asset-emojilib-2.4.0-LICENSE",
+                "url": "https://cdn.jsdelivr.net/npm/emojilib@2.4.0/LICENSE",
+                "sha256": "da00c2955742e85d06f80a34f5142f96a6167df2d8762b2dc5a998c9f919a715"
             }
         },
         "asset/fontawesome@5.9.0": {
@@ -90,6 +216,78 @@
                 "file": "asset-fontawesome-5.9.0-LICENSE.txt",
                 "url": "https://raw.githubusercontent.com/FortAwesome/Font-Awesome/af620534bfc3c2d4cbefcfeec29603bbe7809e64/LICENSE.txt",
                 "sha256": "9b914eae88817d63b576eab5aafde7068c7a1abae125d7cdfb034f1da43a9afc"
+            }
+        },
+        "asset/hash.js@1.1.3": {
+            "declared_licenses": [
+                "MIT"
+            ],
+            "license_expression": "MIT",
+            "review": "",
+            "preferred_source": true,
+            "source": {
+                "file": "asset-hash.js-1.1.3-src.tgz",
+                "url": "https://registry.npmjs.org/hash.js/-/hash.js-1.1.3.tgz",
+                "sha256": "f1dbd59134c6b5652d7e42d04ad3364bdc75899fa9123760fd0f35809f9e69e0"
+            },
+            "notice": {
+                "file": "asset-hash.js-1.1.3-README.md",
+                "url": "https://cdn.jsdelivr.net/npm/hash.js@1.1.3/README.md",
+                "sha256": "5df660fe115c8ddcdb81c5d733c117b94abb706b91c26dac3ab7dc817dd9ba71"
+            }
+        },
+        "asset/hmac-drbg@1.0.1": {
+            "declared_licenses": [
+                "MIT"
+            ],
+            "license_expression": "MIT",
+            "review": "",
+            "preferred_source": true,
+            "source": {
+                "file": "asset-hmac-drbg-1.0.1-src.tgz",
+                "url": "https://registry.npmjs.org/hmac-drbg/-/hmac-drbg-1.0.1.tgz",
+                "sha256": "321370d938a49a55cbdfcef124f63cde6d3a947b7231aeab1a5ba0ca62e35962"
+            },
+            "notice": {
+                "file": "asset-hmac-drbg-1.0.1-README.md",
+                "url": "https://cdn.jsdelivr.net/npm/hmac-drbg@1.0.1/README.md",
+                "sha256": "31de905f4580f7a7f0eef6f2f09be85b261c64560bd072bc58d9b61ae225551f"
+            }
+        },
+        "asset/inherits@2.0.3": {
+            "declared_licenses": [
+                "ISC"
+            ],
+            "license_expression": "ISC",
+            "review": "",
+            "preferred_source": true,
+            "source": {
+                "file": "asset-inherits-2.0.3-src.tgz",
+                "url": "https://registry.npmjs.org/inherits/-/inherits-2.0.3.tgz",
+                "sha256": "7f5f58e9b54e87e264786e7e84d9e078aaf68c1003de9fa68945101e02356cdf"
+            },
+            "notice": {
+                "file": "asset-inherits-2.0.3-LICENSE",
+                "url": "https://cdn.jsdelivr.net/npm/inherits@2.0.3/LICENSE",
+                "sha256": "5ffe28e7ade7d8f10d85d5337a73fd793dac5c462fb9a28fbf8c5046c7fbca3b"
+            }
+        },
+        "asset/jbzip2-crc32@seek-bzip-1.0.5-git": {
+            "declared_licenses": [
+                "MIT"
+            ],
+            "license_expression": "MIT",
+            "review": "",
+            "preferred_source": true,
+            "source": {
+                "file": "asset-seek-bzip-1.0.5-git-src.tgz",
+                "url": "https://registry.npmjs.org/@openpgp/seek-bzip/-/seek-bzip-1.0.5-git.tgz",
+                "sha256": "63cb86c328abbe6295807c74544837edf89448a61403c1b20a40e29e0739355d"
+            },
+            "notice": {
+                "file": "asset-jbzip2-crc32-notice-crc32.js",
+                "url": "https://cdn.jsdelivr.net/npm/@openpgp/seek-bzip@1.0.5-git/lib/crc32.js",
+                "sha256": "c007037841eed8d292137dc69c740be6d8560234f118a4863bbaba359f104b1b"
             }
         },
         "asset/jquery@3.5.1": {
@@ -165,6 +363,24 @@
                 "sha256": "39445b459f86621683f9731fb6a7d070819dc379840e8ef52f62bb1c68942291"
             }
         },
+        "asset/miller-rabin@4.0.1": {
+            "declared_licenses": [
+                "MIT"
+            ],
+            "license_expression": "MIT",
+            "review": "",
+            "preferred_source": true,
+            "source": {
+                "file": "asset-openpgp-5.0.0-src.tar.gz",
+                "url": "https://github.com/openpgpjs/openpgpjs/archive/acafb2866128d11dd55b7d0927957cd3880c7422.tar.gz",
+                "sha256": "3c75001fde7cc88e8924e612b12aa3a3844a73175321d043c67ab2bd0fc8af65"
+            },
+            "notice": {
+                "file": "asset-miller-rabin-4.0.1-README.md",
+                "url": "https://cdn.jsdelivr.net/npm/miller-rabin@4.0.1/README.md",
+                "sha256": "cca039d99212195a60c68f10f717c22fb53089df8eefca0aaab77515e858019a"
+            }
+        },
         "asset/minicolors@2.3.4": {
             "declared_licenses": [
                 "MIT"
@@ -183,6 +399,96 @@
                 "sha256": "a2e04d21af4070b3105ccbc04a86b386b5c810299d57c511f5c204fb8d0bc7e4"
             }
         },
+        "asset/minimalistic-assert@1.0.0": {
+            "declared_licenses": [
+                "ISC"
+            ],
+            "license_expression": "ISC",
+            "review": "",
+            "preferred_source": true,
+            "source": {
+                "file": "asset-minimalistic-assert-1.0.0-src.tgz",
+                "url": "https://registry.npmjs.org/minimalistic-assert/-/minimalistic-assert-1.0.0.tgz",
+                "sha256": "c302add161f0cb2c11e4c1e94aa4da58f94367b3944310752217e82853f1865b"
+            },
+            "notice": {
+                "file": "asset-minimalistic-assert-1.0.0-LICENSE",
+                "url": "https://cdn.jsdelivr.net/npm/minimalistic-assert@1.0.1/LICENSE",
+                "sha256": "136fee1129ea96ce18b41c26a72f5d4ba196ee41bfd73b55d0b8509cdda148e9"
+            }
+        },
+        "asset/minimalistic-crypto-utils@1.0.1": {
+            "declared_licenses": [
+                "MIT"
+            ],
+            "license_expression": "MIT",
+            "review": "",
+            "preferred_source": true,
+            "source": {
+                "file": "asset-minimalistic-crypto-utils-1.0.1-src.tgz",
+                "url": "https://registry.npmjs.org/minimalistic-crypto-utils/-/minimalistic-crypto-utils-1.0.1.tgz",
+                "sha256": "f35f6e02efe1b2d6e8764fea48ef6d1211693c838f54d6ef50f0bc9fe6fa9db3"
+            },
+            "notice": {
+                "file": "asset-minimalistic-crypto-utils-1.0.1-README.md",
+                "url": "https://cdn.jsdelivr.net/npm/minimalistic-crypto-utils@1.0.1/README.md",
+                "sha256": "64608431631207282f74532d8b9eeda5cb42fced09c663f21e1462987270950c"
+            }
+        },
+        "asset/openpgp-base64@5.0.0": {
+            "declared_licenses": [
+                "LicenseRef-Hanewinkel"
+            ],
+            "license_expression": "LicenseRef-Hanewinkel",
+            "review": "",
+            "preferred_source": true,
+            "source": {
+                "file": "asset-openpgp-5.0.0-src.tar.gz",
+                "url": "https://github.com/openpgpjs/openpgpjs/archive/acafb2866128d11dd55b7d0927957cd3880c7422.tar.gz",
+                "sha256": "3c75001fde7cc88e8924e612b12aa3a3844a73175321d043c67ab2bd0fc8af65"
+            },
+            "notice": {
+                "file": "asset-openpgp-5.0.0-notice-base64.js",
+                "url": "https://raw.githubusercontent.com/openpgpjs/openpgpjs/acafb2866128d11dd55b7d0927957cd3880c7422/src/encoding/base64.js",
+                "sha256": "fd3998bf57729256b32b4bced38d4cbbcb893f86d8d6ad5b085235b757ff0ff2"
+            }
+        },
+        "asset/openpgp-cfb@5.0.0": {
+            "declared_licenses": [
+                "LicenseRef-Hanewinkel"
+            ],
+            "license_expression": "LicenseRef-Hanewinkel",
+            "review": "",
+            "preferred_source": true,
+            "source": {
+                "file": "asset-openpgp-5.0.0-src.tar.gz",
+                "url": "https://github.com/openpgpjs/openpgpjs/archive/acafb2866128d11dd55b7d0927957cd3880c7422.tar.gz",
+                "sha256": "3c75001fde7cc88e8924e612b12aa3a3844a73175321d043c67ab2bd0fc8af65"
+            },
+            "notice": {
+                "file": "asset-openpgp-5.0.0-notice-cfb.js",
+                "url": "https://raw.githubusercontent.com/openpgpjs/openpgpjs/acafb2866128d11dd55b7d0927957cd3880c7422/src/crypto/mode/cfb.js",
+                "sha256": "5ba9d63c69dec4c58ac38ce31bfcaa6565f9e001514aa71ee462f14b6ac6280b"
+            }
+        },
+        "asset/openpgp-md5@5.0.0": {
+            "declared_licenses": [
+                "LicenseRef-Myers-MD5"
+            ],
+            "license_expression": "LicenseRef-Myers-MD5",
+            "review": "",
+            "preferred_source": true,
+            "source": {
+                "file": "asset-openpgp-5.0.0-src.tar.gz",
+                "url": "https://github.com/openpgpjs/openpgpjs/archive/acafb2866128d11dd55b7d0927957cd3880c7422.tar.gz",
+                "sha256": "3c75001fde7cc88e8924e612b12aa3a3844a73175321d043c67ab2bd0fc8af65"
+            },
+            "notice": {
+                "file": "asset-openpgp-5.0.0-notice-md5.js",
+                "url": "https://raw.githubusercontent.com/openpgpjs/openpgpjs/acafb2866128d11dd55b7d0927957cd3880c7422/src/crypto/hash/md5.js",
+                "sha256": "e28e2435524ae9994ff8a7bfbb255e47753fa8fec2c2c039dcc17f82e2849a3d"
+            }
+        },
         "asset/openpgp@5.0.0": {
             "declared_licenses": [
                 "LGPL"
@@ -199,6 +505,79 @@
                 "file": "asset-openpgp-5.0.0-LICENSE",
                 "url": "https://raw.githubusercontent.com/openpgpjs/openpgpjs/acafb2866128d11dd55b7d0927957cd3880c7422/LICENSE",
                 "sha256": "e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118"
+            }
+        },
+        "asset/pako@1.0.12": {
+            "declared_licenses": [
+                "MIT",
+                "Zlib"
+            ],
+            "license_expression": "MIT AND Zlib",
+            "review": "",
+            "preferred_source": true,
+            "source": {
+                "file": "asset-pako-1.0.12-src.tgz",
+                "url": "https://registry.npmjs.org/@openpgp/pako/-/pako-1.0.12.tgz",
+                "sha256": "dbcd7ead9f6a2f364a1ae4a74ec205eb0a4c20a4e4753ae0eb95cdebfa710067"
+            },
+            "notice": {
+                "file": "asset-pako-1.0.12-LICENSE",
+                "url": "https://cdn.jsdelivr.net/npm/@openpgp/pako@1.0.12/LICENSE",
+                "sha256": "a04665b3b2de56c66730c1f720f528175739e4104f79073614aa611da1e85539"
+            }
+        },
+        "asset/popper@1.16.1": {
+            "declared_licenses": [
+                "MIT"
+            ],
+            "license_expression": "MIT",
+            "review": "",
+            "preferred_source": true,
+            "source": {
+                "file": "asset-popper-1.16.1-src.tar.gz",
+                "url": "https://github.com/floating-ui/floating-ui/archive/696f521e3e515cab2aec6850e2386800099bb7b2.tar.gz",
+                "sha256": "62fb4e807163600c8ce1a07deecbe2318a630ea8196f1c074abb74325611d3dd"
+            },
+            "notice": {
+                "file": "asset-popper-1.16.1-LICENSE.md",
+                "url": "https://raw.githubusercontent.com/floating-ui/floating-ui/696f521e3e515cab2aec6850e2386800099bb7b2/LICENSE.md",
+                "sha256": "2961310ed05cd9373a08b8191c071425a7fede0ca5d807ca38fa5f5f61c5b834"
+            }
+        },
+        "asset/prism@1.29.0": {
+            "declared_licenses": [
+                "MIT"
+            ],
+            "license_expression": "MIT",
+            "review": "",
+            "preferred_source": true,
+            "source": {
+                "file": "asset-prism-1.29.0-src.tar.gz",
+                "url": "https://github.com/PrismJS/prism/archive/59e5a3471377057de1f401ba38337aca27b80e03.tar.gz",
+                "sha256": "36aea330136c6ca1e3838a5a1f2a9d3b3220994e40a6a15b19372b68b28b918d"
+            },
+            "notice": {
+                "file": "asset-prism-1.29.0-LICENSE",
+                "url": "https://raw.githubusercontent.com/PrismJS/prism/59e5a3471377057de1f401ba38337aca27b80e03/LICENSE",
+                "sha256": "2b947f0901a7ffcf08a89957da9783c0e9c6e72cb6ce8e959f501ab5409e4d2b"
+            }
+        },
+        "asset/promise-polyfill@6.0.2": {
+            "declared_licenses": [
+                "MIT"
+            ],
+            "license_expression": "MIT",
+            "review": "",
+            "preferred_source": true,
+            "source": {
+                "file": "asset-promise-polyfill-6.0.2-src.tar.gz",
+                "url": "https://github.com/taylorhakes/promise-polyfill/archive/3591c457e9999ecf5e5c648ed68d4f21a0ad3d11.tar.gz",
+                "sha256": "63162bf0ffa32333056a71ba480c33feb2c66d413fd75e1cccfefc36b8263e91"
+            },
+            "notice": {
+                "file": "asset-promise-polyfill-6.0.2-LICENSE",
+                "url": "https://raw.githubusercontent.com/taylorhakes/promise-polyfill/3591c457e9999ecf5e5c648ed68d4f21a0ad3d11/LICENSE",
+                "sha256": "453a712c58161b74efa998578aaf10fd7ad8204120730de38ca04d7f47f3ea46"
             }
         },
         "asset/publickey@0e011cb1": {
@@ -237,6 +616,42 @@
                 "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
             }
         },
+        "asset/seek-bzip@1.0.5-git": {
+            "declared_licenses": [
+                "MIT"
+            ],
+            "license_expression": "MIT",
+            "review": "",
+            "preferred_source": true,
+            "source": {
+                "file": "asset-seek-bzip-1.0.5-git-src.tgz",
+                "url": "https://registry.npmjs.org/@openpgp/seek-bzip/-/seek-bzip-1.0.5-git.tgz",
+                "sha256": "63cb86c328abbe6295807c74544837edf89448a61403c1b20a40e29e0739355d"
+            },
+            "notice": {
+                "file": "asset-seek-bzip-1.0.5-git-LICENSE",
+                "url": "https://cdn.jsdelivr.net/npm/@openpgp/seek-bzip@1.0.5-git/LICENSE",
+                "sha256": "d14894ed4184c6a1ce6d0ad5a091c24e0552b08dda48562f3fae97812321f650"
+            }
+        },
+        "asset/sizzle@tinymce-5.10.9": {
+            "declared_licenses": [
+                "MIT"
+            ],
+            "license_expression": "MIT",
+            "review": "",
+            "preferred_source": true,
+            "source": {
+                "file": "asset-tinymce-5.10.9-src.tar.gz",
+                "url": "https://github.com/tinymce/tinymce/archive/751e35f1419a6a060ded397dda1b2945bacaa711.tar.gz",
+                "sha256": "3d4610f55c04f50b7a9fe1e8d2d30bab6a8d85920b1580a934cb684f6b3bc56d"
+            },
+            "notice": {
+                "file": "asset-sizzle-2.0.0-LICENSE.txt",
+                "url": "https://raw.githubusercontent.com/jquery/sizzle/f0ce95aa468c57b1799a498d1ed90f4b9564c5fb/LICENSE.txt",
+                "sha256": "879b50b0a4f6f0c1e8b4157c4acff7f58af750e6b273f7ee74343647950cfc40"
+            }
+        },
         "asset/tinymce@5.10.9": {
             "declared_licenses": [
                 "LGPL"
@@ -253,6 +668,78 @@
                 "file": "asset-tinymce-5.10.9-LICENSE.TXT",
                 "url": "https://raw.githubusercontent.com/tinymce/tinymce/751e35f1419a6a060ded397dda1b2945bacaa711/LICENSE.TXT",
                 "sha256": "47a9dcd2574891a5a465112fd9dfcebcc7e61844edec27fa936a64642008fe66"
+            }
+        },
+        "asset/web-stream-tools@0.0.6": {
+            "declared_licenses": [
+                "MIT"
+            ],
+            "license_expression": "MIT",
+            "review": "",
+            "preferred_source": true,
+            "source": {
+                "file": "asset-web-stream-tools-0.0.6-src.tgz",
+                "url": "https://registry.npmjs.org/@openpgp/web-stream-tools/-/web-stream-tools-0.0.6.tgz",
+                "sha256": "e03bc0abff17700982fdf80e3ebac700e922b96401171a07fdc133aeec522a06"
+            },
+            "notice": {
+                "file": "asset-web-stream-tools-0.0.6-LICENSE",
+                "url": "https://cdn.jsdelivr.net/npm/@openpgp/web-stream-tools@0.0.6/LICENSE",
+                "sha256": "b0cde112196e45798d9e9b46e50663d82536c07b343bf157cec92b7229d052c4"
+            }
+        },
+        "asset/web-streams-adapter@0.1.0": {
+            "declared_licenses": [
+                "MIT"
+            ],
+            "license_expression": "MIT",
+            "review": "",
+            "preferred_source": true,
+            "source": {
+                "file": "asset-web-streams-adapter-0.1.0-src.tar.gz",
+                "url": "https://github.com/MattiasBuelens/web-streams-adapter/archive/4441a8bceb32df5ecc344d11ecd2aa4c3b66490e.tar.gz",
+                "sha256": "8358737f5f1b4a251fdbc5fea5480e0bcf109403c36aefb4f153320a9277bd3f"
+            },
+            "notice": {
+                "file": "asset-web-streams-adapter-0.1.0-LICENSE.md",
+                "url": "https://raw.githubusercontent.com/MattiasBuelens/web-streams-adapter/4441a8bceb32df5ecc344d11ecd2aa4c3b66490e/LICENSE.md",
+                "sha256": "6f0d5ebd3190fecc2ad86c2fab6c1111f9c788b840d72c79f0e86e2a1a46c26e"
+            }
+        },
+        "asset/web-streams-polyfill@3.0.3": {
+            "declared_licenses": [
+                "MIT"
+            ],
+            "license_expression": "MIT",
+            "review": "",
+            "preferred_source": true,
+            "source": {
+                "file": "asset-web-streams-polyfill-3.0.3-src.tar.gz",
+                "url": "https://github.com/MattiasBuelens/web-streams-polyfill/archive/69422f7be3d3f59e9b3cc37ead8b474e67d78f95.tar.gz",
+                "sha256": "acb25461cff01551599d7ad5e5e8a8e17210662406308ceaa6e56c6cac80bb15"
+            },
+            "notice": {
+                "file": "asset-web-streams-polyfill-3.0.3-LICENSE",
+                "url": "https://raw.githubusercontent.com/MattiasBuelens/web-streams-polyfill/69422f7be3d3f59e9b3cc37ead8b474e67d78f95/LICENSE",
+                "sha256": "fd95f092ec82d5c48e9204634e160162ee71847afb0c1d7317ce3ab3cb651968"
+            }
+        },
+        "asset/yui-wordbreak@tinymce-5.10.9": {
+            "declared_licenses": [
+                "BSD-3-Clause"
+            ],
+            "license_expression": "BSD-3-Clause",
+            "review": "",
+            "preferred_source": true,
+            "source": {
+                "file": "asset-tinymce-5.10.9-src.tar.gz",
+                "url": "https://github.com/tinymce/tinymce/archive/751e35f1419a6a060ded397dda1b2945bacaa711.tar.gz",
+                "sha256": "3d4610f55c04f50b7a9fe1e8d2d30bab6a8d85920b1580a934cb684f6b3bc56d"
+            },
+            "notice": {
+                "file": "asset-yui-LICENSE.md",
+                "url": "https://raw.githubusercontent.com/yui/yui3/9a8fe96c1c4e3e63178c78e9eb4f38f30c3862cd/LICENSE.md",
+                "sha256": "b9b9e382e16976cc13444cfe4576d0a43fdadfd4924c1035e65115352aa8912d"
             }
         },
         "bacon/bacon-qr-code@2.0.8": {

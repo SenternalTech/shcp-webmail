@@ -20,10 +20,12 @@ native packager (`dpkg-deb` or `rpmbuild`). Run builds as an unprivileged user.
    BSD-2-Clause Net_Socket for the PHP-licensed code upstream's `v1.2.2` tag
    installs, and `omit` removes components that cannot be conveyed under this
    distribution's licence (GPL-2.0-only rtf-html-php, unlicensed TinyMCE
-   language packs) or that it does not use (Tagedit). An `omit` path is one exact
-   directory or file, and assembly stops if it is not in the input. `bundled`
-   lists third-party files that neither Composer nor `jsdeps.json` records, such
-   as fonts, with the sha256 of each; a missing or changed one fails the audit. Assembly and the source audit both refuse a payload where
+   language packs) or that it does not use (Tagedit, two plugins, one
+   password driver). An `omit` path is one exact directory or file, and assembly
+   stops if it is not in the input. `bundled` lists third-party parts that neither
+   Composer nor `jsdeps.json` records, such as fonts and libraries inside a
+   minified script, with the sha256 of each file; a missing or changed one fails
+   the audit. Assembly and the source audit both refuse a payload where
    an omitted component survives. A security substitution works the same way:
    `html5` replaces the masterminds/html5 2.7.6 upstream vendors (advisories
    PKSA-hwqc-tm2g-7g35 and PKSA-cnsr-z4mf-dxg5; `rcube_washtml` parses received

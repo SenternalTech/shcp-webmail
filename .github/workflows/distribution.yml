@@ -79,7 +79,7 @@ jobs:
           payload="$RUNNER_TEMP/assembled/payload"
           inventory="$RUNNER_TEMP/inventory.json"
           php distribution/source-audit.php --inventory "$payload" > "$inventory"
-          for c in roundcube/roundcubemail mstilkerich/rcmcarddav asset/jqueryui asset/minicolors asset/fontawesome asset/roboto asset/composer-runtime asset/elastic-skin shcp/shcp_sso shcp/shcp_password shcp/shcp_dav; do
+          for c in roundcube/roundcubemail mstilkerich/rcmcarddav shcp/shcp_sso shcp/shcp_password shcp/shcp_dav $(jq -r '.bundled | keys[] | sub("@[^@]*$"; "")' distribution/inputs.json); do
             jq -e --arg c "$c" 'keys | any(startswith($c + "@"))' "$inventory" >/dev/null \
               || { echo "component missing from inventory: $c" >&2; exit 1; }
           done
