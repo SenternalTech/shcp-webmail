@@ -59,29 +59,40 @@ foreach ([false, true] as $safe) {
 $paths['body in a compose URL'] = fn($h) => editor_paths::part($h, '', false, ['safe' => false]);
 $paths['HTML signature / canned response'] = fn($h) => rcmail_action_settings_index::wash_html($h);
 
-// What reaches the editor is judged as a DOM, as TinyMCE will parse it: text inside an attribute is inert.
+// What reaches the editor is judged as a DOM, parsed as HTML5 the way a browser and TinyMCE parse it:
+// text inside an attribute is inert. Dom\HTMLDocument does not depend on the host's libxml.
 function through(string $html): ?string
 {
-    $doc = new DOMDocument();
-    @$doc->loadHTML('<?xml encoding="utf-8"?><div>' . $html . '</div>', LIBXML_NOERROR);
-    foreach ((new DOMXPath($doc))->query('//*|//comment()') as $node) {
-        if ($node instanceof DOMComment) {
-            return 'comment ' . trim($node->data);
-        }
-        $tag = strtolower($node->nodeName);
+    $doc = Dom\HTMLDocument::createFromString('<!DOCTYPE html><body>' . $html, LIBXML_NOERROR);
+    foreach ((new Dom\XPath($doc))->query('//comment()') as $comment) {
+        return 'comment ' . trim($comment->data);
+    }
+    foreach ($doc->body->querySelectorAll('*') as $node) {
+        $tag = strtolower($node->localName);
         if (in_array($tag, ['noscript', 'iframe', 'object', 'embed', 'script', 'frame', 'frameset', 'source', 'param', 'track', 'base', 'meta'], true)) {
             return "element $tag";
         }
-        foreach ($node->attributes ?? [] as $attr) {
+        foreach ($node->attributes as $attr) {
             $name = strtolower($attr->name);
             if (str_starts_with($name, 'data-') || str_starts_with($name, 'on') || in_array($name, ['srcdoc', 'formaction'], true)
-                || (in_array($tag, ['video', 'audio'], true))
+                || in_array($tag, ['video', 'audio'], true)
                 || preg_match('/^\s*(javascript|vbscript|data:text)/i', $attr->value)) {
                 return "attribute $tag $name=\"{$attr->value}\"";
             }
         }
     }
     return null;
+}
+
+// The judge must pass clean HTML and catch the samples themselves, or a pass here proves nothing.
+if (($why = through('<div id="x"><p class="a" title="&lt;/noscript&gt;">x</p><img src="https://example.com/a.png" alt="a" /><video></video></div>')) !== null) {
+    fwrite(STDERR, "judge flags clean HTML: $why\n");
+    exit(1);
+}
+$caught = count(array_filter($samples, fn($html) => through($html) !== null));
+if ($caught < count($samples) - 1) {
+    fwrite(STDERR, "judge catches only $caught of " . count($samples) . " unwashed samples\n");
+    exit(1);
 }
 
 $failed = 0;
