@@ -93,6 +93,14 @@ jobs:
       - name: Compose editor input is washed
         run: php tests/editor-wash.php "$RUNNER_TEMP/assembled/payload"
 
+      # The browser side: paste, drop, source view and editor API inserts go through
+      # plugins/shcp_editor_clean, which shcp_sso loads. Each advisory must also fail without it.
+      - name: shcp_sso brings shcp_editor_clean
+        run: php tests/editor-clean-loaded.php "$RUNNER_TEMP/assembled/payload"
+
+      - name: Editor input is cleaned in a real browser
+        run: bash tests/editor-browser/run.sh "$RUNNER_TEMP/assembled/payload"
+
       # plugins/jqueryui names a script the payload omits; no page may ask for it.
       - name: Every file a jQuery UI page requests ships
         run: bash tests/jqueryui-page.sh "$RUNNER_TEMP/assembled/payload"

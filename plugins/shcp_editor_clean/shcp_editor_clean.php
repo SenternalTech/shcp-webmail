@@ -12,9 +12,7 @@ final class shcp_editor_clean extends rcube_plugin
 {
     public function init(): void
     {
-        // Loaded with force by shcp_sso, so $task would not filter it.
-        if (in_array(rcmail::get_instance()->task, ['mail', 'settings'], true)) {
-            $this->include_script('shcp_editor_clean.js');
-        }
+        // Every HTML page: shcp_sso first runs on the login task, and an editor may open on any later one.
+        $this->include_script('shcp_editor_clean.js');
     }
 }
