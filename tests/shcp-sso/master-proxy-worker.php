@@ -198,6 +198,11 @@ class rcube_plugin
     /** @var array<int,string> */
     public array $registered_hooks = [];
 
+    public function require_plugin($name): bool
+    {
+        return true;
+    }
+
     public function add_hook($name, $callback): void
     {
         $this->registered_hooks[] = $name . ':' . (is_array($callback) ? $callback[1] : 'closure');

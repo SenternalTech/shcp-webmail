@@ -79,7 +79,7 @@ jobs:
           payload="$RUNNER_TEMP/assembled/payload"
           inventory="$RUNNER_TEMP/inventory.json"
           php distribution/source-audit.php --inventory "$payload" > "$inventory"
-          for c in roundcube/roundcubemail mstilkerich/rcmcarddav shcp/shcp_sso shcp/shcp_password shcp/shcp_dav $(jq -r '.bundled | keys[] | sub("@[^@]*$"; "")' distribution/inputs.json); do
+          for c in roundcube/roundcubemail mstilkerich/rcmcarddav shcp/shcp_sso shcp/shcp_password shcp/shcp_dav shcp/shcp_editor_clean $(jq -r '.bundled | keys[] | sub("@[^@]*$"; "")' distribution/inputs.json); do
             jq -e --arg c "$c" 'keys | any(startswith($c + "@"))' "$inventory" >/dev/null \
               || { echo "component missing from inventory: $c" >&2; exit 1; }
           done
@@ -92,6 +92,14 @@ jobs:
       # washer must strip them on every path into the compose editor.
       - name: Compose editor input is washed
         run: php tests/editor-wash.php "$RUNNER_TEMP/assembled/payload"
+
+      # The browser side: paste, drop, source view and editor API inserts go through
+      # plugins/shcp_editor_clean, which shcp_sso loads. Each advisory must also fail without it.
+      - name: shcp_sso brings shcp_editor_clean
+        run: php tests/editor-clean-loaded.php "$RUNNER_TEMP/assembled/payload"
+
+      - name: Editor input is cleaned in a real browser
+        run: bash tests/editor-browser/run.sh "$RUNNER_TEMP/assembled/payload"
 
       # plugins/jqueryui names a script the payload omits; no page may ask for it.
       - name: Every file a jQuery UI page requests ships

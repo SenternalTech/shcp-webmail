@@ -44,7 +44,7 @@ function wm_components(string $payload): array
             throw new RuntimeException('Omitted component still in payload: ' . $id);
         }
     }
-    foreach (['shcp_sso', 'shcp_password', 'shcp_dav'] as $plugin) {
+    foreach (['shcp_sso', 'shcp_password', 'shcp_dav', 'shcp_editor_clean'] as $plugin) {
         $components['shcp/' . $plugin . '@1'] = ['MIT'];
     }
     ksort($components);

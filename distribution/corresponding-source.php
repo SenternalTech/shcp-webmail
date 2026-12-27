@@ -162,7 +162,7 @@ function wm_build_corresponding_source(string $assembled, string $sourceLock, st
     $files["$prefix/assembled/payload-manifest.json"] = "$assembled/payload-manifest.json";
     $files["$prefix/assembled/payload-manifest.json.asc"] = $signature;
     $repository = dirname(__DIR__);
-    $reviewed = wm_reviewed_git_files($repository, ['distribution', 'plugins/shcp_sso', 'plugins/shcp_password', 'plugins/shcp_dav', 'jsdeps.json']);
+    $reviewed = wm_reviewed_git_files($repository, ['distribution', 'plugins/shcp_sso', 'plugins/shcp_password', 'plugins/shcp_dav', 'plugins/shcp_editor_clean', 'jsdeps.json']);
     foreach ($reviewed as $name => $path) {
         $files["$prefix/$name"] = $path;
     }
