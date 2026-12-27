@@ -158,6 +158,22 @@
     return img && /^blob:/.test(img.getAttribute('src') || '') ? [] : ['image lost its src: ' + body.innerHTML];
   }
 
+  // A drop where the paste plugin finds no caret falls through to the browser's own insert.
+  async function dropNoCaret(ed, inside) {
+    var body = ed.getBody(), dt = dataTransfer('<p data-mce-href="javascript:alert(1)">x</p>');
+    if (inside) {
+      body.dispatchEvent(new DragEvent('dragstart', { bubbles: true }));
+    }
+    var ev = new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true, clientX: -50, clientY: -50 });
+    body.dispatchEvent(ev);
+    body.dispatchEvent(new DragEvent('dragend', { bubbles: true }));
+    await wait(100);
+    if (inside) {
+      return ev.defaultPrevented ? ['a move inside the editor was refused'] : [];
+    }
+    return ev.defaultPrevented ? [] : ['left to the browser, uncleaned'];
+  }
+
   async function run(ed) {
     var results = [];
     arm(window);
@@ -195,6 +211,16 @@
         fprob = ['error: ' + e.message];
       }
       results.push({ advisory: 'image', row: 'image file', path: fpath, problems: fprob });
+    }
+    for (var d = 0; d < 2; d++) {
+      ed.setContent('<p>y</p>');
+      var dprob;
+      try {
+        dprob = await dropNoCaret(ed, d === 1);
+      } catch (e) {
+        dprob = ['error: ' + e.message];
+      }
+      results.push({ advisory: 'drop', row: d ? 'internal move, no caret' : 'outside drop, no caret', path: 'drop', problems: dprob });
     }
     for (var k = 0; k < KEEP.length; k++) {
       for (var q = 0; q < PATHS.length; q++) {

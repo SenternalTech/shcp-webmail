@@ -210,6 +210,19 @@
           ev.content = clean(ev.content);
         }
       });
+      // A drop the paste plugin leaves to the browser (no caret at the point) would be
+      // inserted unclean. A move inside the editor carries only its own, cleaned content.
+      var internal = false;
+      ed.on('dragstart', function () { internal = true; });
+      ed.on('dragend', function () { internal = false; });
+      ed.on('init', function () {
+        ed.on('drop', function (ev) {
+          if (!internal && !ev.isDefaultPrevented()) {
+            ev.preventDefault();
+          }
+          internal = false;
+        });
+      });
     };
   });
 })();
