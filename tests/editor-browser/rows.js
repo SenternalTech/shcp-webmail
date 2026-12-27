@@ -31,7 +31,7 @@
     ['link', '<p><a href="https://example.com/?a=1&amp;b=2" target="_blank">l</a> <a href="cid:part1">c</a> <img src="./?_task=mail&amp;_action=display-attachment&amp;_id=1"></p>'],
     ['formatting', '<p style="font-family: Arial; font-size: 12pt;"><span style="color: #ff0000; background-color: yellow;">r</span> <font face="Verdana" color="blue">f</font></p><ul><li>a</li></ul><ol start="3"><li>b</li></ol><pre>\n code</pre>']
   ];
-  var PATHS = ['paste', 'drop', 'source view', 'insertContent', 'setContent'];
+  var PATHS = ['paste', 'drop', 'source view', 'insertContent', 'setContent', 'text snippet'];
   var fired = {};
 
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
@@ -95,6 +95,9 @@
       area.value = html;
       area.dispatchEvent(new Event('input', { bubbles: true }));
       document.querySelector('.tox-dialog__footer .tox-button:not(.tox-button--secondary)').click();
+    } else if (path === 'text snippet') {
+      // rcube_text_editor.replace() inserts a response this way; TinyMCE does not escape it.
+      ed.selection.setContent(html, { format: 'text' });
     } else if (path === 'insertContent') {
       ed.insertContent(html);
     } else {

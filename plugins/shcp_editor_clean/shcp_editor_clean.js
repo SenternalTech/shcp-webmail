@@ -161,6 +161,8 @@
   }
   rcmail.addEventListener('editor-init', function (e) {
     var conf = e.config, preprocess = conf.paste_preprocess, setup = conf.setup;
+    // Ahead of the paste plugin's own filters, which put the HTML into a live
+    // element once anything listens for PastePostProcess.
     conf.paste_preprocess = function (plugin, args) {
       if (preprocess) {
         preprocess.call(this, plugin, args);
@@ -172,9 +174,9 @@
         setup.call(this, ed);
       }
       // Paste, drop, source view, insertContent and setContent all pass here. 'raw' is
-      // TinyMCE's own undo levels, already cleaned; 'text' is escaped by TinyMCE.
+      // TinyMCE's own undo levels, already cleaned. 'text' is not escaped by TinyMCE.
       ed.on('BeforeSetContent', function (ev) {
-        if (typeof ev.content === 'string' && ev.format !== 'raw' && ev.format !== 'text' && !MARKER.test(ev.content)) {
+        if (typeof ev.content === 'string' && ev.format !== 'raw' && !MARKER.test(ev.content)) {
           ev.content = clean(ev.content);
         }
       });
