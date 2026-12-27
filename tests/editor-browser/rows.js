@@ -41,7 +41,7 @@
     ['table', '<table border="1" cellpadding="2"><tbody><tr><td colspan="2" style="color: red;">x</td></tr></tbody></table>'],
     ['pasted image', '<p><img src="data:image/png;base64,iVBORw0KGgo=" alt="i"></p>'],
     ['link', '<p><a href="https://example.com/?a=1&amp;b=2" target="_blank">l</a> <a href="cid:part1">c</a> <img src="./?_task=mail&amp;_action=display-attachment&amp;_id=1"></p>'],
-    ['formatting', '<p style="font-family: Arial; font-size: 12pt;"><span style="color: #ff0000; background-color: yellow;">r</span> <font face="Verdana" color="blue">f</font></p><ul><li>a</li></ul><ol start="3"><li>b</li></ol><pre>\n code</pre>']
+    ['formatting', '<p style="font-family: Arial; font-size: 12pt;"><span style="color: #ff0000; background-color: yellow;">r</span> <font face="Verdana" color="blue">f</font></p><ul><li>a</li></ul><ol start="3"><li>b</li></ol><pre>\n code</pre><p>Total $5 (US$)</p>']
   ];
   var PATHS = ['paste', 'drop', 'source view', 'insertContent', 'setContent', 'text snippet'];
   var fired = {};
