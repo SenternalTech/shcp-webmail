@@ -1377,16 +1377,16 @@
                 "MIT"
             ],
             "license_expression": "MIT",
-            "review": "",
+            "review": "Approved by the release authority (owner), 2026-12-27: preferred source and notice pinned by sha256; licence expression as recorded in REVIEW.md.",
             "preferred_source": true,
             "source": {
-                "file": "shcp-webmail-2ce08be3b79d-src.tar.gz",
-                "url": "https://github.com/SenternalTech/shcp-webmail/archive/2ce08be3b79d1693e8c1b6908ab12c90e5ef1266.tar.gz",
-                "sha256": "931595a7d4e561621c38b98b80eda3b4ae005fe41d7060f9e5e20ae66f235853"
+                "file": "shcp-webmail-82f1af5868e4-src.tar.gz",
+                "url": "https://github.com/SenternalTech/shcp-webmail/archive/82f1af5868e4f03d27417090662afb2ce36f0e30.tar.gz",
+                "sha256": "4c21dec777deddc7660aa158c2a7153f2b4f8155d611fb0082f0256431d61d5f"
             },
             "notice": {
                 "file": "shcp-shcp_dav-1-LICENSE",
-                "url": "https://raw.githubusercontent.com/SenternalTech/shcp-webmail/2ce08be3b79d1693e8c1b6908ab12c90e5ef1266/plugins/shcp_dav/LICENSE",
+                "url": "https://raw.githubusercontent.com/SenternalTech/shcp-webmail/82f1af5868e4f03d27417090662afb2ce36f0e30/plugins/shcp_dav/LICENSE",
                 "sha256": "b922ddf8f96c70741ed85a7be36630539de46d1a4724daf7e2e2db37840afd7c"
             }
         },
@@ -1395,16 +1395,16 @@
                 "MIT"
             ],
             "license_expression": "MIT",
-            "review": "",
+            "review": "Approved by the release authority (owner), 2026-12-27: preferred source and notice pinned by sha256; licence expression as recorded in REVIEW.md.",
             "preferred_source": true,
             "source": {
-                "file": "shcp-webmail-1a7b3c9048fd-src.tar.gz",
-                "url": "https://github.com/SenternalTech/shcp-webmail/archive/1a7b3c9048fda1df300db94e9ec7a0c7353f7b53.tar.gz",
-                "sha256": "b5435596863e5c31d3e451e50d119d67139c71a8f33ad5f5a7117be855331298"
+                "file": "shcp-webmail-82f1af5868e4-src.tar.gz",
+                "url": "https://github.com/SenternalTech/shcp-webmail/archive/82f1af5868e4f03d27417090662afb2ce36f0e30.tar.gz",
+                "sha256": "4c21dec777deddc7660aa158c2a7153f2b4f8155d611fb0082f0256431d61d5f"
             },
             "notice": {
                 "file": "shcp-shcp_editor_clean-1-LICENSE",
-                "url": "https://raw.githubusercontent.com/SenternalTech/shcp-webmail/1a7b3c9048fda1df300db94e9ec7a0c7353f7b53/plugins/shcp_editor_clean/LICENSE",
+                "url": "https://raw.githubusercontent.com/SenternalTech/shcp-webmail/82f1af5868e4f03d27417090662afb2ce36f0e30/plugins/shcp_editor_clean/LICENSE",
                 "sha256": "86731549f5e6db1ba3368fde84edd59053aedf54ce6e9d61ce2f5d94950c0f38"
             }
         },
@@ -1413,16 +1413,16 @@
                 "MIT"
             ],
             "license_expression": "MIT",
-            "review": "",
+            "review": "Approved by the release authority (owner), 2026-12-27: preferred source and notice pinned by sha256; licence expression as recorded in REVIEW.md.",
             "preferred_source": true,
             "source": {
-                "file": "shcp-webmail-2ce08be3b79d-src.tar.gz",
-                "url": "https://github.com/SenternalTech/shcp-webmail/archive/2ce08be3b79d1693e8c1b6908ab12c90e5ef1266.tar.gz",
-                "sha256": "931595a7d4e561621c38b98b80eda3b4ae005fe41d7060f9e5e20ae66f235853"
+                "file": "shcp-webmail-82f1af5868e4-src.tar.gz",
+                "url": "https://github.com/SenternalTech/shcp-webmail/archive/82f1af5868e4f03d27417090662afb2ce36f0e30.tar.gz",
+                "sha256": "4c21dec777deddc7660aa158c2a7153f2b4f8155d611fb0082f0256431d61d5f"
             },
             "notice": {
                 "file": "shcp-shcp_password-1-LICENSE",
-                "url": "https://raw.githubusercontent.com/SenternalTech/shcp-webmail/2ce08be3b79d1693e8c1b6908ab12c90e5ef1266/plugins/shcp_password/LICENSE",
+                "url": "https://raw.githubusercontent.com/SenternalTech/shcp-webmail/82f1af5868e4f03d27417090662afb2ce36f0e30/plugins/shcp_password/LICENSE",
                 "sha256": "aa3ca4087d5dc1de5704f03500749a1e43abb26ac6168784ac3ebcf994c28217"
             }
         },
@@ -1431,16 +1431,16 @@
                 "MIT"
             ],
             "license_expression": "MIT",
-            "review": "",
+            "review": "Approved by the release authority (owner), 2026-12-27: preferred source and notice pinned by sha256; licence expression as recorded in REVIEW.md.",
             "preferred_source": true,
             "source": {
-                "file": "shcp-webmail-2ce08be3b79d-src.tar.gz",
-                "url": "https://github.com/SenternalTech/shcp-webmail/archive/2ce08be3b79d1693e8c1b6908ab12c90e5ef1266.tar.gz",
-                "sha256": "931595a7d4e561621c38b98b80eda3b4ae005fe41d7060f9e5e20ae66f235853"
+                "file": "shcp-webmail-82f1af5868e4-src.tar.gz",
+                "url": "https://github.com/SenternalTech/shcp-webmail/archive/82f1af5868e4f03d27417090662afb2ce36f0e30.tar.gz",
+                "sha256": "4c21dec777deddc7660aa158c2a7153f2b4f8155d611fb0082f0256431d61d5f"
             },
             "notice": {
                 "file": "shcp-shcp_sso-1-LICENSE",
-                "url": "https://raw.githubusercontent.com/SenternalTech/shcp-webmail/2ce08be3b79d1693e8c1b6908ab12c90e5ef1266/plugins/shcp_sso/LICENSE",
+                "url": "https://raw.githubusercontent.com/SenternalTech/shcp-webmail/82f1af5868e4f03d27417090662afb2ce36f0e30/plugins/shcp_sso/LICENSE",
                 "sha256": "dd1823c43673ef8898f7f75910604d8cc50f6434c6dc3d90d16fcbffed66a566"
             }
         },
