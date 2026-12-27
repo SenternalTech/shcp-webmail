@@ -84,6 +84,7 @@ class shcp_sso extends rcube_plugin
      */
     public function init(): void
     {
+        $this->require_plugin('shcp_editor_clean');
         $this->add_hook('storage_connect', [$this, 'inject_imap_auth']);
         $this->add_hook('smtp_connect', [$this, 'inject_smtp_auth']);
         // ManageSieve (Settings -> Filters) opens its own connection using the

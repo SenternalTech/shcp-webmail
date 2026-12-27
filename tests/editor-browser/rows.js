@@ -1,0 +1,167 @@
+// SPDX-License-Identifier: MIT
+// Runs in a real browser against the payload's TinyMCE and Roundcube editor.js; see run.sh.
+// Every advisory payload goes in through every path a browser has into the editor.
+(function () {
+  'use strict';
+
+  var ROWS = [
+    ['vg35', 'iframe object', '<img class="mce-object mce-object-iframe" data-mce-object="iframe" data-mce-p-src="javascript:alert(1)" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=">'],
+    ['vg35', 'script object', '<img data-mce-object="script" data-mce-html="%3Cscript%3Ealert(1)%3C%2Fscript%3E">'],
+    ['vg35', 'video srcdoc', '<span class="mce-preview-object" data-mce-object="video" data-mce-p-srcdoc="&lt;script&gt;alert(1)&lt;/script&gt;" data-mce-html="x"></span>'],
+    ['vg35', 'upper case', '<IMG DATA-MCE-OBJECT="iframe" DATA-MCE-P-SRC="javascript:alert(1)">'],
+    ['q742', 'href', '<a href="https://example.com/" data-mce-href="javascript:alert(1)">x</a>'],
+    ['q742', 'src', '<img src="https://example.com/a.png" data-mce-src="javascript:alert(1)">'],
+    ['q742', 'style', '<p style="color:red" data-mce-style="background:url(javascript:alert(1))">x</p>'],
+    ['q742', 'unquoted', '<a href=https://example.com/ data-mce-href=javascript:alert(1)>x</a>'],
+    ['w9jx', 'noscript title', '<noscript><p title="</noscript><img src=x onerror=alert(1)>"></p></noscript>'],
+    ['w9jx', 'nested', '<div><noscript><noscript><img src=x onerror=alert(1)></noscript></noscript></div>'],
+    ['w9jx', 'upper case', '<NoScript><style></NoScript><img src=x onerror=alert(1)></style></NoScript>'],
+    ['w9jx', 'broken tag', '<noscript<img src=x onerror=alert(1)>><noscript/><img src=x onerror=alert(2)>'],
+    ['v98h', 'protected comment', '<!--mce:protected %3Cscript%3Ealert(1)%3C%2Fscript%3E--><p>x</p>'],
+    ['other', 'media embeds', '<iframe src="javascript:alert(1)"></iframe><object data="x.swf"></object><embed src="x.swf"><script>alert(1)</script>'],
+    ['other', 'svg', '<svg><a data-mce-href="javascript:alert(1)"><text>x</text></a><animate onbegin=alert(1)></svg>'],
+    ['other', 'whole document', '<html><head><script>alert(1)</script></head><body data-mce-style="x" onload="alert(1)"><p data-mce-bogus="1">x</p></body></html>']
+  ];
+  // Ordinary mail must leave the editor exactly as it does without the cleaner (run.sh compares).
+  var KEEP = [
+    ['quoted reply', '<p>Hi</p><blockquote type="cite"><div class="pre">quoted <b>text</b></div></blockquote>'],
+    ['signature', '<div id="_rc_sig">-- <br>Jo <a href="mailto:jo@example.com">jo@example.com</a></div>'],
+    ['table', '<table border="1" cellpadding="2"><tbody><tr><td colspan="2" style="color: red;">x</td></tr></tbody></table>'],
+    ['pasted image', '<p><img src="data:image/png;base64,iVBORw0KGgo=" alt="i"></p>'],
+    ['link', '<p><a href="https://example.com/?a=1&amp;b=2" target="_blank">l</a> <a href="cid:part1">c</a> <img src="./?_task=mail&amp;_action=display-attachment&amp;_id=1"></p>'],
+    ['formatting', '<p style="font-family: Arial; font-size: 12pt;"><span style="color: #ff0000; background-color: yellow;">r</span> <font face="Verdana" color="blue">f</font></p><ul><li>a</li></ul><ol start="3"><li>b</li></ol><pre>\n code</pre>']
+  ];
+  var PATHS = ['paste', 'drop', 'source view', 'insertContent', 'setContent'];
+  var fired = {};
+
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+  function arm(win) {
+    win.alert = function (x) { fired[String(x)] = 1; };
+  }
+
+  function payload(html, id) {
+    return html.replace(/alert\((\d)\)/g, function (m, n) { return 'alert(\'' + id + '#' + n + '\')'; })
+      .replace(/alert%28(\d)%29/g, function (m, n) { return 'alert%28\'' + id + '#' + n + '\'%29'; });
+  }
+
+  // What leaves the editor (getContent: the sent mail and the draft) and what sits in it.
+  function unsafe(html, live) {
+    var doc = new DOMParser().parseFromString('<!DOCTYPE html><body>' + html, 'text/html'), found = [];
+    var walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_COMMENT);
+    if (!live && walker.nextNode()) {
+      found.push('comment');
+    }
+    doc.body.querySelectorAll('*').forEach(function (n) {
+      var tag = n.localName;
+      if (/^(script|noscript|iframe|frame|object|embed|video|audio|source|meta|base|link|svg|math)$/.test(tag)) {
+        found.push('element ' + tag);
+      }
+      Array.prototype.forEach.call(n.attributes, function (a) {
+        var name = a.name.toLowerCase();
+        var mce = /^data-mce-(href|src|style|bogus|selected)$/.test(name);
+        if (/^on/.test(name) || name === 'srcdoc' || name === 'formaction'
+          || (/^data-/.test(name) && !(live && mce))
+          || /^\s*(javascript|vbscript|data:text)/i.test(a.value) || /javascript:|vbscript:/i.test(a.value)) {
+          found.push('attribute ' + tag + ' ' + name + '="' + a.value + '"');
+        }
+      });
+    });
+    return found;
+  }
+
+  function dataTransfer(html) {
+    var dt = new DataTransfer();
+    dt.setData('text/html', html);
+    dt.setData('text/plain', 'x');
+    return dt;
+  }
+
+  async function put(ed, path, html) {
+    var body = ed.getBody();
+    if (path === 'paste') {
+      ed.focus();
+      body.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dataTransfer(html), bubbles: true, cancelable: true }));
+    } else if (path === 'drop') {
+      var r = body.getBoundingClientRect();
+      body.dispatchEvent(new DragEvent('drop', { dataTransfer: dataTransfer(html), bubbles: true, cancelable: true, clientX: r.left + 5, clientY: r.top + 5 }));
+    } else if (path === 'source view') {
+      ed.execCommand('mceCodeEditor');
+      await wait(100);
+      var area = document.querySelector('.tox-dialog textarea');
+      if (!area) {
+        throw new Error('source view did not open');
+      }
+      area.value = html;
+      area.dispatchEvent(new Event('input', { bubbles: true }));
+      document.querySelector('.tox-dialog__footer .tox-button:not(.tox-button--secondary)').click();
+    } else if (path === 'insertContent') {
+      ed.insertContent(html);
+    } else {
+      ed.setContent(html);
+    }
+    await wait(150);
+  }
+
+  // The sent message opened by a mail client that runs what it is given.
+  async function render(html) {
+    var frame = document.createElement('iframe');
+    document.body.appendChild(frame);
+    arm(frame.contentWindow);
+    frame.contentWindow.document.open();
+    frame.contentWindow.document.write(html);
+    frame.contentWindow.document.close();
+    await wait(150);
+    frame.remove();
+  }
+
+  async function run(ed) {
+    var results = [];
+    arm(window);
+    for (var r = 0; r < ROWS.length; r++) {
+      for (var p = 0; p < PATHS.length; p++) {
+        var id = r + '.' + p, row = ROWS[r];
+        ed.setContent('');
+        arm(ed.getWin());
+        var problems = [];
+        try {
+          await put(ed, PATHS[p], payload(row[2], id));
+          var out = ed.getContent();
+          problems = unsafe(ed.getBody().innerHTML, true).map(function (s) { return 'in the editor: ' + s; })
+            .concat(unsafe(out, false).map(function (s) { return 'in getContent: ' + s; }));
+          ed.setContent(out);
+          await wait(100);
+          await render(ed.getContent());
+        } catch (e) {
+          problems.push('error: ' + e.message);
+        }
+        Object.keys(fired).forEach(function (k) {
+          if (k.indexOf(id + '#') === 0) {
+            problems.push('script ran: alert(' + k + ')');
+          }
+        });
+        results.push({ advisory: row[0], row: row[1], path: PATHS[p], problems: problems });
+      }
+    }
+    for (var k = 0; k < KEEP.length; k++) {
+      for (var q = 0; q < PATHS.length; q++) {
+        ed.setContent('');
+        var content = null, errors = [];
+        try {
+          await put(ed, PATHS[q], KEEP[k][1]);
+          content = ed.getContent();
+        } catch (e) {
+          errors.push('error: ' + e.message);
+        }
+        results.push({ advisory: 'keep', row: KEEP[k][0], path: PATHS[q], problems: errors, content: content });
+      }
+    }
+    return results;
+  }
+
+  window.shcp_editor_rows = function (ed) {
+    return run(ed).then(function (results) {
+      return { cleaner: typeof window.shcp_editor_clean === 'function', results: results };
+    });
+  };
+})();
