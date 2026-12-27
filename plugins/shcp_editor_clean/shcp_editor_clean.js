@@ -115,9 +115,19 @@
 
   // Replies keep the original's CSS as Roundcube does; the element is written bare. Raw
   // text cannot carry an entity, so '$' is refused rather than escaped (insertContent's
-  // {$caret} swap); '<' is in BAD_CSS.
+  // {$caret} swap); '<' is in BAD_CSS. Selectors reach the whole draft, so nothing here
+  // may fetch: a remote font or background per matching selector reads what is typed.
   function keepStyle(css) {
-    return css.indexOf('$') < 0 && safeCss(css);
+    if (css.indexOf('$') >= 0 || !safeCss(css) || /@(?!media\b)|image-set|\bsrc\s*\(/i.test(css)) {
+      return false;
+    }
+    var re = /url\s*\(\s*(["']?)([^"')]*)\1\s*\)/gi, m;
+    while ((m = re.exec(css))) {
+      if (!/^\s*(data:image\/|cid:)/i.test(m[2])) {
+        return false;
+      }
+    }
+    return true;
   }
 
   function walk(node, out) {
