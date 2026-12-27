@@ -121,13 +121,9 @@
     if (css.indexOf('$') >= 0 || !safeCss(css) || /@(?!media\b)|image-set|\bsrc\s*\(/i.test(css)) {
       return false;
     }
-    var re = /url\s*\(\s*(["']?)([^"')]*)\1\s*\)/gi, m;
-    while ((m = re.exec(css))) {
-      if (!/^\s*(data:image\/|cid:)/i.test(m[2])) {
-        return false;
-      }
-    }
-    return true;
+    // Every url( must open data:image/ or cid: and close cleanly; anything else refuses the
+    // element rather than escape the check (a quoted ')' or a comment inside the call).
+    return !/url\s*\((?!\s*(["']?)(data:image\/|cid:)[^"'()\s]*\1\s*\))/i.test(css);
   }
 
   function walk(node, out) {
