@@ -12,6 +12,11 @@ class rcube_plugin
 {
     public array $hooks = [];
 
+    public function require_plugin($name): bool
+    {
+        return true;
+    }
+
     public function add_hook(string $name, array $callback): void
     {
         $this->hooks[$name][] = $callback;
