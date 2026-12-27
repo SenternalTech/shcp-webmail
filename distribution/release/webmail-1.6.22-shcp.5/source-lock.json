@@ -1398,13 +1398,13 @@
             "review": "",
             "preferred_source": true,
             "source": {
-                "file": "shcp-webmail-a7d1f24cb536-src.tar.gz",
-                "url": "https://github.com/SenternalTech/shcp-webmail/archive/a7d1f24cb536b814cdc5b77a2fd4526f9deb6ea7.tar.gz",
-                "sha256": "4db3755988417ca0efe97fa60b1c531f0ef27eeefb906431ffd18ce29301082a"
+                "file": "shcp-webmail-1a7b3c9048fd-src.tar.gz",
+                "url": "https://github.com/SenternalTech/shcp-webmail/archive/1a7b3c9048fda1df300db94e9ec7a0c7353f7b53.tar.gz",
+                "sha256": "b5435596863e5c31d3e451e50d119d67139c71a8f33ad5f5a7117be855331298"
             },
             "notice": {
                 "file": "shcp-shcp_editor_clean-1-LICENSE",
-                "url": "https://raw.githubusercontent.com/SenternalTech/shcp-webmail/a7d1f24cb536b814cdc5b77a2fd4526f9deb6ea7/plugins/shcp_editor_clean/LICENSE",
+                "url": "https://raw.githubusercontent.com/SenternalTech/shcp-webmail/1a7b3c9048fda1df300db94e9ec7a0c7353f7b53/plugins/shcp_editor_clean/LICENSE",
                 "sha256": "86731549f5e6db1ba3368fde84edd59053aedf54ce6e9d61ce2f5d94950c0f38"
             }
         },

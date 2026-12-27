@@ -4,7 +4,7 @@ AWAITING REVIEW. Four entries have an empty `review`: our own four plugins. The 
 identical to the `webmail-1.6.22-shcp.4` lock, which the release authority (owner) approved on
 2026-12-26.
 
-This release is webmail-1.6.22-shcp.4 plus the compose editor plugin from #44. No upstream component
+This release is webmail-1.6.22-shcp.4 plus the compose editor plugin from #44 and #46. No upstream component
 changes.
 
 ## The four entries to approve
@@ -17,7 +17,7 @@ changes.
 | shcp/shcp_password@1 | MIT | this repository | Nothing. Only the source commit moves. |
 
 At the cut, all four point at the release commit. Until then `shcp_editor_clean` points at
-`a7d1f24cb536b814cdc5b77a2fd4526f9deb6ea7`, and the other three at the shcp.4 release commit.
+`1a7b3c9048fda1df300db94e9ec7a0c7353f7b53`, and the other three at the shcp.4 release commit.
 
 The notes on every other component, the parts left out and the accepted gap in OpenPGP.js are in
 `../webmail-1.6.22-shcp.4/REVIEW.md` and apply unchanged.
