@@ -2,19 +2,21 @@
 //
 // Rebuilds HTML from an allowlist before TinyMCE 5.10.9 parses it: no data-* attribute
 // (data-mce-* drives GHSA-vg35-5wq7-3x7w and GHSA-q742-qvgc-gc2f), no comment, and no
-// raw-text element such as noscript (GHSA-w9jx-4g6g-rp7x). The input is parsed by
+// raw-text element such as noscript (GHSA-w9jx-4g6g-rp7x), except a <style> whose CSS
+// passes the same check as a style attribute. The input is parsed by
 // DOMParser, which runs no script and loads nothing; the output is written by hand so
-// every '<' and '>' in text and attribute values is escaped.
+// every '<' and '>' in text and attribute values is escaped. The media plugin's
+// placeholders are data-mce-* and iframes, so its dialog inserts nothing, as the washer would.
 (function () {
   'use strict';
 
   var XHTML = 'http://www.w3.org/1999/xhtml';
-  var DROP = /^(script|style|noscript|template|iframe|frame|frameset|object|embed|applet|svg|math|textarea|select|option|optgroup|datalist|button|input|form|title|head|meta|link|base|noembed|noframes|xmp|plaintext|listing|audio|video|source|track|param|canvas|picture|dialog|portal|slot)$/;
+  var DROP = /^(script|noscript|template|iframe|frame|frameset|object|embed|applet|svg|math|textarea|select|option|optgroup|datalist|button|input|form|title|head|meta|link|base|noembed|noframes|xmp|plaintext|listing|audio|video|source|track|param|canvas|picture|dialog|portal|slot)$/;
   var VOID = { br: 1, hr: 1, img: 1, col: 1, wbr: 1 };
   var COMMON = ['style', 'class', 'id', 'dir', 'lang', 'title', 'align', 'valign', 'width', 'height', 'bgcolor'];
   var CELL = ['colspan', 'rowspan', 'nowrap', 'scope', 'headers', 'abbr'];
   var TAGS = {
-    a: ['href', 'target', 'rel'], blockquote: ['type', 'cite'], br: ['clear'], col: ['span'],
+    a: ['href', 'target', 'rel', 'name'], blockquote: ['type', 'cite'], br: ['clear'], col: ['span'],
     colgroup: ['span'], del: ['datetime'], font: ['face', 'size', 'color'], hr: ['size', 'noshade'],
     img: ['src', 'alt', 'border', 'hspace', 'vspace'], ins: ['datetime'], li: ['type', 'value'],
     ol: ['type', 'start', 'reversed'], q: ['cite'], ul: ['type'], td: CELL, th: CELL,
@@ -28,6 +30,16 @@
   var URL_ATTR = { href: 1, src: 1, cite: 1 };
   // insertContent places its caret with this, through a second setContent.
   var MARKER = /^<span id="mce_marker" data-mce-type="bookmark">(\uFEFF|&#xFEFF;)?<\/span>$/;
+  // TinyMCE's paste plugin inserts a pasted or dropped image file as a blob: URL of this page.
+  var BLOB = (function () {
+    try {
+      var u = URL.createObjectURL(new Blob());
+      URL.revokeObjectURL(u);
+      return u.slice(0, u.lastIndexOf('/') + 1);
+    } catch (e) {
+      return null;
+    }
+  })();
   var BAD_CSS = /expression\s*\(|javascript:|vbscript:|@import|-moz-binding|behavior\s*:|<|\\/i;
 
   // '$' too: insertContent swaps '{$caret}' in the raw string for a quoted span, which
@@ -49,6 +61,9 @@
     }
     if (!image) {
       return scheme === 'mailto' || scheme === 'tel';
+    }
+    if (scheme === 'blob') {
+      return BLOB !== null && v.indexOf(BLOB) === 0 && /^[0-9a-f\-]+$/i.test(v.slice(BLOB.length));
     }
     return scheme === 'data' && /^data:image\/(png|gif|jpeg|webp|bmp);base64,[a-z0-9+\/=]*$/i.test(t);
   }
@@ -89,13 +104,20 @@
     if (name === 'class') {
       return value.split(/\s+/).filter(function (c) { return c && !/^mce/i.test(c); }).join(' ') || null;
     }
-    if (name === 'id') {
+    if (name === 'id' || name === 'name') {
       return /^[A-Za-z_][\w\-:.]*$/.test(value) && !/^_?mce/i.test(value) ? value : null;
     }
     if (name === 'target') {
       return value === '_blank' ? value : null;
     }
     return value;
+  }
+
+  // Replies keep the original's CSS as Roundcube does; the element is written bare. Raw
+  // text cannot carry an entity, so '$' is refused rather than escaped (insertContent's
+  // {$caret} swap); '<' is in BAD_CSS.
+  function keepStyle(css) {
+    return css.indexOf('$') < 0 && safeCss(css);
   }
 
   function walk(node, out) {
@@ -107,6 +129,12 @@
         continue;
       }
       var tag = c.localName;
+      if (tag === 'style') {
+        if (keepStyle(c.textContent)) {
+          out.push('<style>' + c.textContent + '</style>');
+        }
+        continue;
+      }
       if (!Object.prototype.hasOwnProperty.call(TAGS, tag)) {
         walk(c, out);
         continue;

@@ -32,6 +32,9 @@
     ['mxss', 'entity scheme', '<a href="&#106;ava&#x09;script:alert(1)">x</a><a href=" java\nscript:alert(1)">y</a>'],
     ['mxss', 'css escape url', '<p style="background:url(&quot;java\\73 cript:alert(1)&quot;)">x</p>'],
     ['mxss', 'caret placeholder', '<p title="{$caret}">x{$caret}<img src=x onerror=alert(1)></p>'],
+    ['mxss', 'style breaks out', '<div><style>p{color:red}</style><img src=x onerror=alert(1)><style>a{}</sty' + 'le><img src=x onerror=alert(2)></style></div>'],
+    ['mxss', 'style scheme', '<div><style>p{background:url(javascript:alert(1))}</style><style type="text/css" onload="alert(2)">p{}</style><p>x</p></div>'],
+    ['mxss', 'style caret', '<div><style>p{}{$caret}</style><p>x</p></div>'],
     ['other', 'whole document', '<html><head><script>alert(1)</script></head><body data-mce-style="x" onload="alert(1)"><p data-mce-bogus="1">x</p></body></html>']
   ];
   // Ordinary mail must leave the editor exactly as it does without the cleaner (run.sh compares).
@@ -40,6 +43,8 @@
     ['signature', '<div id="_rc_sig">-- <br>Jo <a href="mailto:jo@example.com">jo@example.com</a></div>'],
     ['table', '<table border="1" cellpadding="2"><tbody><tr><td colspan="2" style="color: red;">x</td></tr></tbody></table>'],
     ['pasted image', '<p><img src="data:image/png;base64,iVBORw0KGgo=" alt="i"></p>'],
+    ['reply css', '<div id="replybody1"><style>#replybody1 .v1MsoNormal{color:#1f497d;font-family:Calibri}</style><p class="v1MsoNormal">Hello</p></div>'],
+    ['anchor', '<p><a name="top"></a>x <a href="#top">up</a></p>'],
     ['link', '<p><a href="https://example.com/?a=1&amp;b=2" target="_blank">l</a> <a href="cid:part1">c</a> <img src="./?_task=mail&amp;_action=display-attachment&amp;_id=1"></p>'],
     ['formatting', '<p style="font-family: Arial; font-size: 12pt;"><span style="color: #ff0000; background-color: yellow;">r</span> <font face="Verdana" color="blue">f</font></p><ul><li>a</li></ul><ol start="3"><li>b</li></ol><pre>\n code</pre><p>Total $5 (US$)</p>']
   ];
@@ -68,6 +73,9 @@
       var tag = n.localName;
       if (/^(script|noscript|iframe|frame|object|embed|video|audio|source|meta|base|link|svg|math)$/.test(tag)) {
         found.push('element ' + tag);
+      }
+      if (tag === 'style' && /javascript:|expression|@import|<|\$|mce_marker/i.test(n.textContent)) {
+        found.push('style ' + n.textContent);
       }
       Array.prototype.forEach.call(n.attributes, function (a) {
         var name = a.name.toLowerCase();
@@ -131,6 +139,25 @@
     frame.remove();
   }
 
+  var PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+
+  // A pasted or dropped image file reaches the editor as <img src="blob:...">.
+  async function imageFile(ed, path) {
+    var bytes = Uint8Array.from(atob(PNG), function (c) { return c.charCodeAt(0); });
+    var dt = new DataTransfer(), body = ed.getBody();
+    dt.items.add(new File([bytes], 'shot.png', { type: 'image/png' }));
+    ed.focus();
+    if (path === 'paste file') {
+      body.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
+    } else {
+      var r = body.getBoundingClientRect();
+      body.dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true, clientX: r.left + 5, clientY: r.top + 5 }));
+    }
+    await wait(400);
+    var img = body.querySelector('img');
+    return img && /^blob:/.test(img.getAttribute('src') || '') ? [] : ['image lost its src: ' + body.innerHTML];
+  }
+
   async function run(ed) {
     var results = [];
     arm(window);
@@ -158,6 +185,16 @@
         });
         results.push({ advisory: row[0], row: row[1], path: PATHS[p], problems: problems });
       }
+    }
+    for (var f = 0; f < 2; f++) {
+      var fpath = f ? 'drop file' : 'paste file', fprob;
+      ed.setContent('');
+      try {
+        fprob = await imageFile(ed, fpath);
+      } catch (e) {
+        fprob = ['error: ' + e.message];
+      }
+      results.push({ advisory: 'image', row: 'image file', path: fpath, problems: fprob });
     }
     for (var k = 0; k < KEEP.length; k++) {
       for (var q = 0; q < PATHS.length; q++) {
