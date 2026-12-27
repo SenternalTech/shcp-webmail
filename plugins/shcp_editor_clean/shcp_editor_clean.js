@@ -118,7 +118,7 @@
   // {$caret} swap); '<' is in BAD_CSS. Selectors reach the whole draft, so nothing here
   // may fetch: a remote font or background per matching selector reads what is typed.
   function keepStyle(css) {
-    if (css.indexOf('$') >= 0 || !safeCss(css) || /@(?!media\b)|image-set|\bsrc\s*\(/i.test(css)) {
+    if (css.indexOf('$') >= 0 || !safeCss(css) || /@(?!media\b)|image-set|\bimage\s*\(|cross-fade|\bsrc\s*\(/i.test(css)) {
       return false;
     }
     // Every url( must open data:image/ or cid: and close cleanly; anything else refuses the
