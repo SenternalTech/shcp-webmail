@@ -30,8 +30,10 @@
   var MARKER = /^<span id="mce_marker" data-mce-type="bookmark">(\uFEFF|&#xFEFF;)?<\/span>$/;
   var BAD_CSS = /expression\s*\(|javascript:|vbscript:|@import|-moz-binding|behavior\s*:|<|\\/i;
 
+  // '$' too: insertContent swaps '{$caret}' in the raw string for a quoted span, which
+  // would end an attribute value early.
   function esc(s, attr) {
-    s = s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\u00a0/g, '&nbsp;');
+    s = s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\u00a0/g, '&nbsp;').replace(/\$/g, '&#36;');
     return attr ? s.replace(/"/g, '&quot;') : s;
   }
 

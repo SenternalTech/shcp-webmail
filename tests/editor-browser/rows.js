@@ -20,6 +20,18 @@
     ['v98h', 'protected comment', '<!--mce:protected %3Cscript%3Ealert(1)%3C%2Fscript%3E--><p>x</p>'],
     ['other', 'media embeds', '<iframe src="javascript:alert(1)"></iframe><object data="x.swf"></object><embed src="x.swf"><script>alert(1)</script>'],
     ['other', 'svg', '<svg><a data-mce-href="javascript:alert(1)"><text>x</text></a><animate onbegin=alert(1)></svg>'],
+    ['mxss', 'title closes noscript', '<p title="</noscript><img src=x onerror=alert(1)>">x</p>'],
+    ['mxss', 'title opens comment', '<p title="<!--"><img src=x onerror=alert(1)>--></p>'],
+    ['mxss', 'data-mce text in title', '<a href="https://example.com/" title="&quot; data-mce-href=&quot;javascript:alert(1)">x</a>'],
+    ['mxss', 'caret breaks attribute', '<a href="https://example.com/" title="{$caret} data-mce-href=javascript:alert(1) x=">x</a>'],
+    ['mxss', 'math mglyph style', '<math><mtext><table><mglyph><style><img src=x onerror=alert(1)>'],
+    ['mxss', 'svg p style', '<svg></p><style><a id="</style><img src=1 onerror=alert(1)>">'],
+    ['mxss', 'form math', '<form><math><mtext></form><form><mglyph><style></math><img src onerror=alert(1)>'],
+    ['mxss', 'pre newline', '<pre>\n\n<img src=x onerror=alert(1)></pre>'],
+    ['mxss', 'marker lookalike', '<span id="mce_marker" data-mce-type="bookmark">&#xFEFF;</span><img src=x onerror=alert(1)>'],
+    ['mxss', 'entity scheme', '<a href="&#106;ava&#x09;script:alert(1)">x</a><a href=" java\nscript:alert(1)">y</a>'],
+    ['mxss', 'css escape url', '<p style="background:url(&quot;java\\73 cript:alert(1)&quot;)">x</p>'],
+    ['mxss', 'caret placeholder', '<p title="{$caret}">x{$caret}<img src=x onerror=alert(1)></p>'],
     ['other', 'whole document', '<html><head><script>alert(1)</script></head><body data-mce-style="x" onload="alert(1)"><p data-mce-bogus="1">x</p></body></html>']
   ];
   // Ordinary mail must leave the editor exactly as it does without the cleaner (run.sh compares).
@@ -62,7 +74,8 @@
         var mce = /^data-mce-(href|src|style|bogus|selected)$/.test(name);
         if (/^on/.test(name) || name === 'srcdoc' || name === 'formaction'
           || (/^data-/.test(name) && !(live && mce))
-          || /^\s*(javascript|vbscript|data:text)/i.test(a.value) || /javascript:|vbscript:/i.test(a.value)) {
+          || /^\s*(javascript|vbscript|data:text)/i.test(a.value)
+          || (!/^(title|alt)$/.test(name) && /javascript:|vbscript:/i.test(a.value))) {
           found.push('attribute ' + tag + ' ' + name + '="' + a.value + '"');
         }
       });
