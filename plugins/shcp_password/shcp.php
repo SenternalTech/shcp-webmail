@@ -13,10 +13,14 @@
  *
  *   POST /api/internal/mail/password
  *   X-Internal-Token: <shared secret>
- *   {"username": "...", "curpass": "...", "newpass": "..."}
+ *   {"username": "...", "curpass": "...", "newpass": "...", "language": "de_DE"}
  *   -> 200 {"success": true,  "message": "..."}
  *   -> 400 {"success": false, "message": "..."}  bad credentials / policy / malformed
  *   -> 403 {"success": false, "message": "..."}  forbidden / disabled / suspended
+ *   -> 409 {"success": false, "message": "..."}  the mailbox changed owner meanwhile
+ *
+ * The panel answers in the language sent, or in its own default for one it does not
+ * have. A panel that ignores the field answers as before.
  *
  * This replaces a much worse arrangement: the pre-migration driver ran an
  * UPDATE straight against the panel's database. Keeping the write behind the
@@ -71,6 +75,65 @@ class rcube_shcp_password
     /** Panel-side policy, mirrored for fast local feedback. See check_strength(). */
     private const MIN_LENGTH = 8;
     private const MAX_LENGTH = 128;
+
+    /**
+     * The driver's own sentences, in the panel's languages. In this file because Roundcube
+     * runs a copy of it from plugins/password/drivers/, away from any localization folder.
+     */
+    private const TEXTS = [
+        'en' => [
+            'not_set_up' => 'Password changes are not set up on this server. Contact your provider.',
+            'no_answer' => 'The control panel did not answer. Try again in a few minutes.',
+            'not_processed' => 'The control panel could not process the request. Try again in a few minutes.',
+            'refused' => 'The control panel did not accept the change.',
+            'too_many' => 'Too many attempts. Wait a few minutes, then try again.',
+            'control_characters' => 'Control characters are not allowed.',
+            'too_short' => 'Use at least %d characters.',
+            'too_long' => 'Use at most %d characters.',
+            'uppercase' => 'Include at least one uppercase letter.',
+            'lowercase' => 'Include at least one lowercase letter.',
+            'digit' => 'Include at least one digit.',
+        ],
+        'de' => [
+            'not_set_up' => 'Passwortänderungen sind auf diesem Server nicht eingerichtet. Wenden Sie sich an Ihren Anbieter.',
+            'no_answer' => 'Das Control Panel hat nicht geantwortet. Versuchen Sie es in einigen Minuten erneut.',
+            'not_processed' => 'Das Control Panel konnte die Anfrage nicht verarbeiten. Versuchen Sie es in einigen Minuten erneut.',
+            'refused' => 'Das Control Panel hat die Änderung nicht angenommen.',
+            'too_many' => 'Zu viele Versuche. Warten Sie einige Minuten und versuchen Sie es dann erneut.',
+            'control_characters' => 'Steuerzeichen sind nicht erlaubt.',
+            'too_short' => 'Verwenden Sie mindestens %d Zeichen.',
+            'too_long' => 'Verwenden Sie höchstens %d Zeichen.',
+            'uppercase' => 'Verwenden Sie mindestens einen Großbuchstaben.',
+            'lowercase' => 'Verwenden Sie mindestens einen Kleinbuchstaben.',
+            'digit' => 'Verwenden Sie mindestens eine Ziffer.',
+        ],
+        'es' => [
+            'not_set_up' => 'El cambio de contraseña no está configurado en este servidor. Contacte con su proveedor.',
+            'no_answer' => 'El panel de control no respondió. Inténtelo de nuevo en unos minutos.',
+            'not_processed' => 'El panel de control no pudo procesar la solicitud. Inténtelo de nuevo en unos minutos.',
+            'refused' => 'El panel de control no aceptó el cambio.',
+            'too_many' => 'Demasiados intentos. Espere unos minutos e inténtelo de nuevo.',
+            'control_characters' => 'No se permiten caracteres de control.',
+            'too_short' => 'Use al menos %d caracteres.',
+            'too_long' => 'Use como máximo %d caracteres.',
+            'uppercase' => 'Incluya al menos una letra mayúscula.',
+            'lowercase' => 'Incluya al menos una letra minúscula.',
+            'digit' => 'Incluya al menos un número.',
+        ],
+        'fr' => [
+            'not_set_up' => 'Le changement de mot de passe n’est pas configuré sur ce serveur. Contactez votre fournisseur.',
+            'no_answer' => 'Le panneau de contrôle n’a pas répondu. Réessayez dans quelques minutes.',
+            'not_processed' => 'Le panneau de contrôle n’a pas pu traiter la demande. Réessayez dans quelques minutes.',
+            'refused' => 'Le panneau de contrôle n’a pas accepté la modification.',
+            'too_many' => 'Trop de tentatives. Attendez quelques minutes, puis réessayez.',
+            'control_characters' => 'Les caractères de contrôle ne sont pas autorisés.',
+            'too_short' => 'Utilisez au moins %d caractères.',
+            'too_long' => 'Utilisez au maximum %d caractères.',
+            'uppercase' => 'Ajoutez au moins une lettre majuscule.',
+            'lowercase' => 'Ajoutez au moins une lettre minuscule.',
+            'digit' => 'Ajoutez au moins un chiffre.',
+        ],
+    ];
 
     /**
      * Strength hook. The `password` plugin calls this before save() when
@@ -174,7 +237,7 @@ class rcube_shcp_password
         if ($token === null) {
             return [
                 'code' => PASSWORD_ERROR,
-                'message' => 'Password changes are not configured on this server. Please contact your administrator.',
+                'message' => $this->own_text('not_set_up'),
             ];
         }
 
@@ -182,7 +245,7 @@ class rcube_shcp_password
         if ($target === null) {
             return [
                 'code' => PASSWORD_ERROR,
-                'message' => 'Password changes are misconfigured on this server. Please contact your administrator.',
+                'message' => $this->own_text('not_set_up'),
             ];
         }
 
@@ -197,7 +260,7 @@ class rcube_shcp_password
 
             return [
                 'code' => PASSWORD_ERROR,
-                'message' => 'Password changes are misconfigured on this server. Please contact your administrator.',
+                'message' => $this->own_text('not_set_up'),
             ];
         }
         $target['tls'] = $tls;
@@ -209,6 +272,7 @@ class rcube_shcp_password
             'username' => (string) $username,
             'curpass' => (string) $curpass,
             'newpass' => (string) $newpass,
+            'language' => $this->language(),
         ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 
         if (!is_string($payload)) {
@@ -226,7 +290,7 @@ class rcube_shcp_password
         if ($raw === null) {
             return [
                 'code' => PASSWORD_CONNECT_ERROR,
-                'message' => 'The control panel did not respond. Please try again in a few minutes.',
+                'message' => $this->own_text('no_answer'),
             ];
         }
 
@@ -251,7 +315,7 @@ class rcube_shcp_password
 
             return [
                 'code' => PASSWORD_CONNECT_ERROR,
-                'message' => 'The control panel returned an unexpected response. Please try again in a few minutes.',
+                'message' => $this->own_text('not_processed'),
             ];
         }
 
@@ -267,9 +331,9 @@ class rcube_shcp_password
             return PASSWORD_SUCCESS;
         }
 
-        // 400 and 403 both carry an actionable, panel-authored explanation
+        // 400, 403 and 409 all carry an actionable, panel-authored explanation
         // (which rule was broken, or that the mailbox is disabled/suspended).
-        // Both map to PASSWORD_ERROR rather than PASSWORD_CONSTRAINT_VIOLATION
+        // All map to PASSWORD_ERROR rather than PASSWORD_CONSTRAINT_VIOLATION
         // on purpose: the contract has no machine-readable error code, so a 400
         // could be a policy rejection OR a stale current password (the session
         // password can go stale if the mailbox was changed elsewhere after
@@ -277,19 +341,27 @@ class rcube_shcp_password
         // second case would be a confident lie; PASSWORD_ERROR's neutral prefix
         // plus the panel's own sentence is true in both. Add the constraint
         // mapping here if the endpoint ever grows an error-code field.
-        if ($status === 400 || $status === 403) {
+        if ($status === 403 && ($message === '' || $message === 'Forbidden')) {
+            $this->log_error('the panel does not accept password changes from this server');
+
             return [
                 'code' => PASSWORD_ERROR,
-                'message' => $message !== '' ? $message : 'The control panel rejected the password change.',
+                'message' => $this->own_text('not_set_up'),
             ];
         }
 
+        if ($status === 400 || $status === 403 || $status === 409) {
+            return [
+                'code' => PASSWORD_ERROR,
+                'message' => $message !== '' ? $message : $this->own_text('refused'),
+            ];
+        }
+
+        // Answered before the panel reads the language, so the driver says it itself.
         if ($status === 429) {
             return [
                 'code' => PASSWORD_ERROR,
-                'message' => $message !== ''
-                    ? $message
-                    : 'Too many password-change attempts. Please wait a few minutes and try again.',
+                'message' => $this->own_text('too_many'),
             ];
         }
 
@@ -297,7 +369,7 @@ class rcube_shcp_password
 
         return [
             'code' => PASSWORD_CONNECT_ERROR,
-            'message' => 'The control panel could not process the request. Please try again in a few minutes.',
+            'message' => $this->own_text('not_processed'),
         ];
     }
 
@@ -558,17 +630,17 @@ class rcube_shcp_password
     private function policy_violation($passwd)
     {
         if (preg_match('/[\x00-\x1f\x7f]/', $passwd)) {
-            return 'Control characters are not allowed.';
+            return $this->own_text('control_characters');
         }
 
         $length = function_exists('mb_strlen') ? mb_strlen($passwd, 'UTF-8') : strlen($passwd);
 
         if ($length < self::MIN_LENGTH) {
-            return sprintf('Use at least %d characters.', self::MIN_LENGTH);
+            return sprintf($this->own_text('too_short'), self::MIN_LENGTH);
         }
 
         if ($length > self::MAX_LENGTH) {
-            return sprintf('Use at most %d characters.', self::MAX_LENGTH);
+            return sprintf($this->own_text('too_long'), self::MAX_LENGTH);
         }
 
         // preg_match with /u returns false on invalid UTF-8; in that case defer
@@ -578,15 +650,15 @@ class rcube_shcp_password
         }
 
         if (!preg_match('/\p{Lu}/u', $passwd)) {
-            return 'Include at least one uppercase letter.';
+            return $this->own_text('uppercase');
         }
 
         if (!preg_match('/\p{Ll}/u', $passwd)) {
-            return 'Include at least one lowercase letter.';
+            return $this->own_text('lowercase');
         }
 
         if (!preg_match('/\p{Nd}/u', $passwd)) {
-            return 'Include at least one digit.';
+            return $this->own_text('digit');
         }
 
         return null;
@@ -639,6 +711,33 @@ class rcube_shcp_password
         }
 
         return $text;
+    }
+
+    /**
+     * The reader's Roundcube language, such as de_DE.
+     *
+     * @return string
+     */
+    private function language()
+    {
+        $language = isset($_SESSION['language']) ? $_SESSION['language'] : '';
+
+        return is_string($language) && $language !== '' ? $language : 'en_US';
+    }
+
+    /**
+     * One of the driver's own sentences in the reader's language, or in English
+     * where that language or the sentence is missing.
+     *
+     * @param string $key Key in TEXTS
+     *
+     * @return string
+     */
+    private function own_text($key)
+    {
+        $language = strtolower(substr($this->language(), 0, 2));
+
+        return isset(self::TEXTS[$language][$key]) ? self::TEXTS[$language][$key] : self::TEXTS['en'][$key];
     }
 
     /**
