@@ -1,0 +1,20 @@
+--- a/program/actions/mail/index.php
++++ b/program/actions/mail/index.php
+@@ -1179,6 +1179,17 @@
+                             $style['background-image'] = "url({$value})";
+                         }
+                         break;
++                    case 'class':
++                        // SHCP change notice: Senternal LLC added the cases class and id on 2026-12-31 (style rules of a message with its own body class or id); why, upstream status and removal condition: distribution/inputs.json "patches" in https://github.com/SenternalTech/shcp-webmail.
++                        // Style rules are bound to our class, keep it in front of the class of the message
++                        $attrs['class'] = ltrim(($attrs['class'] ?? '') . ' ' . $value);
++                        break;
++                    case 'id':
++                        // Without our class they are bound to our id, with it to the element around this one
++                        if (!isset($attrs['id']) || !empty(self::$wash_html_body_attrs['class'])) {
++                            $attrs['id'] = $value;
++                        }
++                        break;
+                     default:
+                         $attrs[$attr_name] = $value;
+                 }

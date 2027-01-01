@@ -3,3 +3,4 @@ plugins/carddav rcmcarddav-5.1.5-shcp.patch
 . washtml-long-lists.patch
 . utils-style-blocks.patch
 . washtml-attribute-limit.patch
+. mail-body-class.patch

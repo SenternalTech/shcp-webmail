@@ -140,6 +140,10 @@ jobs:
       - name: Attribute limit
         run: php tests/attribute-limit.php "$RUNNER_TEMP/assembled/payload"
 
+      # mail-body-class: the style rules of a message with its own body class or id still match.
+      - name: Body class
+        run: php tests/body-class.php "$RUNNER_TEMP/assembled/payload"
+
       # Licence adjustments (shcp-master#1981): the substituted net_socket ships
       # with its BSD-2-Clause grant, and each omitted component is gone from both
       # the payload and the inventory.
