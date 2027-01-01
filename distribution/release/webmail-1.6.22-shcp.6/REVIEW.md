@@ -1,8 +1,9 @@
 # webmail-1.6.22-shcp.6 source lock — review notes
 
-AWAITING REVIEW. Seven entries have an empty `review`: three updated libraries and our own four plugins.
-The other 72 entries are identical to the `webmail-1.6.22-shcp.5` lock, which the release authority
-(owner) approved.
+REVIEWED. The release authority (owner) approved three updated libraries and our own four plugins on
+2027-01-01. The plugins point at the `webmail-1.6.22-shcp.6` release commit
+`239a46c6f5c25afce31c62c77a410701bfb7c29d`. The other 72 entries are identical to the
+`webmail-1.6.22-shcp.5` lock, which the owner approved earlier.
 
 This release is webmail-1.6.22-shcp.5 plus:
 
@@ -12,7 +13,7 @@ This release is webmail-1.6.22-shcp.5 plus:
 - the password page's messages in the reader's language from #48;
 - the password page from #53: one definition of our driver, and the rules the control panel really has.
 
-## The seven entries to approve
+## The seven entries approved on 2027-01-01
 
 | Component | Licence | Source | What it is | What changes since shcp.5 |
 |---|---|---|---|---|
@@ -23,9 +24,6 @@ This release is webmail-1.6.22-shcp.5 plus:
 | shcp/shcp_dav@1 | MIT | this repository | Our contacts connection. | Nothing. Only the source commit moves. |
 | shcp/shcp_editor_clean@1 | MIT | this repository | Cleans HTML that enters the compose editor. | Nothing. Only the source commit moves. |
 | shcp/shcp_sso@1 | MIT | this repository | Sign-in from the control panel. | Nothing. Only the source commit moves. |
-
-At the cut, our four plugins point at the release commit. Until then they point at the shcp.5 release
-commit, which has the earlier `shcp_password`.
 
 **No longer in the payload:** guzzle 7.16.1 and 7.17.0, psr7 2.13.2 and 2.13.6, promises 2.6.0 and
 html5 2.13.0. `guzzlehttp/promises@2.6.2` was already approved for Roundcube. The contacts plugin now uses
@@ -72,3 +70,12 @@ PHP 8.5.14, on this branch.
   lock is refused (rc 1). So is a copy where any single one of the seven reviews is empty.
 - `php distribution/test-distribution.php`: rc 0 (129 PASS, 0 FAIL).
 - Every step of the `distribution`, `shcp-dav` and `shcp-password` workflows passes.
+
+## At the cut (2027-01-01, build host)
+
+- Our four plugins moved to the release commit (source archive, its sha256 and the notice URLs).
+- All 147 source and notice files matched their sha256, and `source-audit.php PAYLOAD LOCK SOURCES OUT`
+  accepts all 79 components with this lock (rc 0). With the seven reviews empty it refused.
+- Payload manifest sha256 `c84623a389766b5b5877d253f9c384d0bec49efdc47feaad0c308f080fab459b`, signed by the
+  release authority with the SHCP release key on the same day.
+- Not done yet: the packages, the release set and its signature.
