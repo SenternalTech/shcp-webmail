@@ -1,0 +1,133 @@
+--- a/program/lib/Roundcube/rcube_washtml.php
++++ b/program/lib/Roundcube/rcube_washtml.php
+@@ -973,72 +973,100 @@
+      */
+     public static function fix_broken_lists(&$html)
+     {
++        // SHCP change notice: Senternal LLC changed this function on 2026-12-31 (one pass over long lists); why, upstream status and removal condition: distribution/inputs.json "patches" in https://github.com/SenternalTech/shcp-webmail.
++        if (!preg_match('/<[ou]l[ >]/i', $html)) {
++            return;
++        }
++
++        // Every part but the first one is a tag without its "<", and the text after it.
++        // Moving a list changes the order of the parts, never their number.
++        $parts = explode('<', $html);
++        $count = count($parts);
++        $steps = 0;
++        $limit = 2000000;
++
+         // do two rounds, one for <ol>, one for <ul>
+         foreach (['ol', 'ul'] as $tag) {
+-            $pos = 0;
+-            while (($pos = stripos($html, '<' . $tag, $pos)) !== false) {
+-                $pos++;
+-
++            for ($pos = 1; $pos < $count; $pos++) {
+                 // make sure this is an ol/ul tag
+-                if (!in_array($html[$pos+2], [' ', '>'])) {
++                if (!in_array(strtolower(substr($parts[$pos], 0, 3)), ["$tag ", "$tag>"])) {
+                     continue;
+                 }
+ 
+-                $p      = $pos;
+                 $in_li  = false;
+                 $li_pos = 0;
+ 
+-                while (($p = strpos($html, '<', $p)) !== false) {
+-                    $tt = strtolower(substr($html, $p, 4));
++                for ($p = $pos + 1; $p < $count; $p++) {
++                    // very long lists, leave the rest to the HTML parser
++                    if (++$steps > $limit) {
++                        break 3;
++                    }
++
++                    $tt = strtolower(substr($parts[$p], 0, 4));
+ 
+                     // li open tag
+-                    if ($tt == '<li>' || $tt == '<li ') {
++                    if (strpos($tt, 'li>') === 0 || strpos($tt, 'li ') === 0) {
+                         $in_li = true;
+-                        $p += 4;
+                     }
+                     // li close tag
+-                    else if ($tt == '</li' && in_array($html[$p+4], [' ', '>'])) {
++                    else if ($tt == '/li>' || $tt == '/li ') {
+                         $li_pos = $p;
+                         $in_li  = false;
+-                        $p += 4;
+                     }
+                     // ul/ol closing tag
+-                    else if ($tt == '</' . $tag && in_array($html[$p+4], [' ', '>'])) {
++                    else if ($tt == "/$tag>" || $tt == "/$tag ") {
+                         break;
+                     }
+                     // nested ol/ul element out of li
+-                    else if (!$in_li && $li_pos && ($tt == '<ol>' || $tt == '<ol ' || $tt == '<ul>' || $tt == '<ul ')) {
++                    else if (!$in_li && $li_pos && preg_match('/^[ou]l[ >]/', $tt)) {
+                         // find closing tag of this ul/ol element
+-                        $element = substr($tt, 1, 2);
+-                        $cpos    = $p;
+-                        do {
+-                            $tpos = stripos($html, '<' . $element, $cpos+1);
+-                            $cpos = stripos($html, '</' . $element, $cpos+1);
++                        $element = substr($tt, 0, 2);
++                        $nested  = false;
++                        for ($end = $p + 1; $end < $count; $end++) {
++                            $tt = strtolower(substr($parts[$end], 0, 3));
++                            if ($tt == "/$element") {
++                                if (!$nested) {
++                                    break;
++                                }
++                                $nested = false;
++                            }
++                            else if (strpos($tt, $element) === 0) {
++                                $nested = true;
++                            }
+                         }
+-                        while ($tpos !== false && $cpos !== false && $cpos > $tpos);
++
++                        while ($end < $count && ($len = strpos($parts[$end], '>')) === false) {
++                            $end++;
++                        }
++
++                        $steps += $end - $li_pos;
+ 
+                         // not found, this is invalid HTML, skip it
+-                        if ($cpos === false) {
++                        if ($end == $count) {
+                             break;
+                         }
+ 
+-                        // get element content
+-                        $end     = strpos($html, '>', $cpos);
+-                        $len     = $end - $p + 1;
+-                        $element = substr($html, $p, $len);
++                        // get element content, the text after it stays
++                        $element = array_slice($parts, $p, $end - $p + 1);
++                        $text    = substr($parts[$end], $len + 1);
++                        $element[$end - $p] = substr($parts[$end], 0, $len + 1);
++                        $parts[$p - 1] .= $text;
+ 
+                         // move element to the end of the last li
+-                        $html = substr_replace($html, '', $p, $len);
+-                        $html = substr_replace($html, $element, $li_pos, 0);
++                        for ($i = $p - 1; $i >= $li_pos; $i--) {
++                            $parts[$i + count($element)] = $parts[$i];
++                        }
++                        foreach ($element as $i => $part) {
++                            $parts[$li_pos + $i] = $part;
++                        }
+ 
+                         $p = $end;
+                     }
+-                    else {
+-                        $p++;
+-                    }
+                 }
+             }
+         }
++
++        $html = implode('<', $parts);
+     }
+ 
+     /**

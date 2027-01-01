@@ -38,9 +38,10 @@ native packager (`dpkg-deb` or `rpmbuild`). Run builds as an unprivileged user.
    directory the patch applies in (`.` is the Roundcube tree). A patch outside
    `plugins/` changes Roundcube itself and is admitted only with an `inputs.json`
    `patches` entry giving its reason, upstream reference, removal condition and
-   test. The only one today, `elastic-viewport-allow-zoom.patch`, drops
+   test. There are two today: `elastic-viewport-allow-zoom.patch` drops
    `maximum-scale=1.0` from the elastic viewport so phones can pinch-zoom
-   (WCAG 1.4.4; roundcube/roundcubemail#8948).
+   (WCAG 1.4.4; roundcube/roundcubemail#8948), and `washtml-long-lists.patch`
+   repairs lists in one pass over the message.
 3. Audit every observed component with `source-audit.php`. A reviewed source lock,
    preferred editable source archives and their actual notices are mandatory.
    Missing/changed sources or unknown classifications fail the build.
