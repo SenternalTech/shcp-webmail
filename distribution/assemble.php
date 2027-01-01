@@ -368,7 +368,7 @@ function wm_changes_notice(string $patches, array $series, array $lock): string
     return $text . "\n## Packaging\n\n"
         . "- `installer/` and `public_html/` are not shipped.\n"
         . "- `config/config.inc.php` and the `config.inc.php` of the carddav, shcp_dav, password, enigma and managesieve plugins only load the server's files under `/etc/shcp-roundcube/`.\n"
-        . "- The MIT plugins `shcp_sso`, `shcp_password`, `shcp_dav` and `shcp_editor_clean` are added, and `plugins/password/drivers/shcp.php` is a copy of shcp_password's driver.\n";
+        . "- The MIT plugins `shcp_sso`, `shcp_password`, `shcp_dav` and `shcp_editor_clean` are added, and `plugins/password/drivers/shcp.php` loads shcp_password's driver.\n";
 }
 
 function wm_assemble(string $inputs, string $output): void
@@ -402,7 +402,9 @@ function wm_assemble(string $inputs, string $output): void
     foreach (['shcp_sso', 'shcp_password', 'shcp_dav', 'shcp_editor_clean'] as $plugin) {
         wm_copy_plugin($root, $plugin, "$payload/plugins");
     }
-    copy("$payload/plugins/shcp_password/shcp.php", "$payload/plugins/password/drivers/shcp.php");
+    // Loaded, not copied: shcp_sso uses the same class, and either plugin may come first.
+    file_put_contents("$payload/plugins/password/drivers/shcp.php",
+        "<?php\n// SPDX-License-Identifier: MIT\nrequire_once __DIR__ . '/../../shcp_password/shcp.php';\n");
     copy("$payload/plugins/shcp_password/LICENSE", "$payload/plugins/password/drivers/shcp.LICENSE");
     $loaders = ['config/config.inc.php' => 'config.inc.php'];
     foreach (['carddav', 'shcp_dav', 'password', 'enigma', 'managesieve'] as $plugin) {
