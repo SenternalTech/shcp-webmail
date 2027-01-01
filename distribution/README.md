@@ -29,9 +29,11 @@ native packager (`dpkg-deb` or `rpmbuild`). Run builds as an unprivileged user.
    an omitted component survives. A security substitution works the same way:
    `html5` replaces the masterminds/html5 2.7.6 upstream vendors (advisories
    PKSA-hwqc-tm2g-7g35 and PKSA-cnsr-z4mf-dxg5; `rcube_washtml` parses received
-   HTML mail with it) with 2.13.0. Each substitution also updates Composer's
-   `installed.json` and `installed.php` records, and assembly refuses one whose
-   upstream version moved.
+   HTML mail with it) with 2.15.1. `guzzle` and `psr7` update the HTTP client in
+   Roundcube's `vendor/`; `carddav_guzzle`, `carddav_psr7` and `carddav_promises`
+   bring rcmcarddav's own `vendor/` to the same releases. Each substitution also
+   updates Composer's `installed.json` and `installed.php` records in the tree it
+   applies to, and assembly refuses one whose upstream version moved.
    `patches/series` lists `TARGET PATCH` pairs, `TARGET` being the payload
    directory the patch applies in (`.` is the Roundcube tree). A patch outside
    `plugins/` changes Roundcube itself and is admitted only with an `inputs.json`

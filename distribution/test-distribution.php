@@ -66,8 +66,8 @@ try {
     check(wm_json($metadata)['packages'] === [$stale], 'refused substitution leaves Composer metadata unchanged');
 
     $html5 = wm_json(__DIR__ . '/inputs.json')['html5'];
-    check($html5['package'] === 'masterminds/html5' && version_compare($html5['version'], '2.12.0', '>='),
-        'html5 is substituted by a release past the advisories (PKSA-hwqc-tm2g-7g35, PKSA-cnsr-z4mf-dxg5)');
+    check($html5['package'] === 'masterminds/html5' && version_compare($html5['version'], '2.15.1', '>='),
+        'html5 is substituted by 2.15.1 or later');
     check(in_array('src/HTML5.php', $html5['files'], true) && in_array('LICENSE.txt', $html5['files'], true),
         'the html5 substitute ships its parser and its licence');
     $runtime = "$tmp/omit/vendor/composer/installed.php";
@@ -161,6 +161,39 @@ try {
     unlink("$tmp/omit/composer.lock");
     rejected(fn() => wm_composer_records("$tmp/omit", $html5), 'a payload without composer.lock is refused');
     unlink("$tmp/omit/composer.json");
+
+    // A plugin that brings its own vendor directory: only its tree changes.
+    $inputs = wm_json(__DIR__ . '/inputs.json');
+    foreach (['guzzle', 'psr7'] as $name) {
+        $same = ['path' => 0, 'replaces' => 0, 'reason' => 0, 'remove_when' => 0];
+        check(array_diff_key($inputs[$name], $same) === array_diff_key($inputs["carddav_$name"], $same), "both vendor directories get the same $name");
+    }
+    $archive = new PharData("$tmp/guzzle.tar");
+    $archive->addFromString('guzzle-new/src/Client.php', '<?php // new');
+    $archive->compress(Phar::GZ);
+    unset($archive);
+    $guzzle = ['file' => 'guzzle.tar.gz', 'sha256' => hash_file('sha256', "$tmp/guzzle.tar.gz"), 'prefix' => 'guzzle-new',
+        'files' => ['src/Client.php']] + $inputs['carddav_guzzle'];
+    foreach (['two' => $inputs['guzzle']['replaces'], 'two/plugins/carddav' => $guzzle['replaces']] as $tree => $version) {
+        mkdir("$tmp/$tree/vendor/composer", 0755, true);
+        mkdir("$tmp/$tree/vendor/guzzlehttp/guzzle/src", 0755, true);
+        file_put_contents("$tmp/$tree/vendor/guzzlehttp/guzzle/src/Client.php", "<?php // $version");
+        wm_write_json("$tmp/$tree/vendor/composer/installed.json", ['packages' => [$package('guzzlehttp/guzzle', $version, 'MIT')]]);
+        file_put_contents("$tmp/$tree/vendor/composer/installed.php", "<?php return array(\n    'versions' => array(\n"
+            . $entry('guzzlehttp/guzzle', $version, "$version.0", $old) . "    ),\n);\n");
+    }
+    $own = fn() => array_filter(wm_inventory("$tmp/two"), fn(string $file) => !str_starts_with($file, 'plugins/'), ARRAY_FILTER_USE_KEY);
+    $before = $own();
+    wm_substitute_package($tmp, $tmp, "$tmp/two", $guzzle);
+    check($own() === $before, 'a substitution in a plugin leaves Roundcube\'s own vendor directory alone');
+    $vendor = "$tmp/two/plugins/carddav/vendor";
+    check(wm_json("$vendor/composer/installed.json")['packages'][0]['version'] === $guzzle['version']
+        && (require "$vendor/composer/installed.php")['versions']['guzzlehttp/guzzle']['pretty_version'] === $guzzle['version']
+        && file_get_contents("$vendor/guzzlehttp/guzzle/src/Client.php") === '<?php // new',
+        'a substitution in a plugin updates that plugin\'s files and Composer records');
+    rejected(fn() => wm_substitute_package($tmp, $tmp, "$tmp/two", ['path' => 'plugins/carddav/guzzle'] + $guzzle), 'a path outside a vendor directory is refused');
+    rejected(fn() => wm_substitute_package($tmp, $tmp, "$tmp/two", ['path' => $inputs['guzzle']['path'], 'replaces' => $inputs['guzzle']['replaces']] + $guzzle),
+        'Roundcube\'s own tree still needs its composer.lock');
 
     file_put_contents("$tmp/member", "deterministic bytes\n");
     $members = ['webmail-1.6.19-shcp.1/member' => "$tmp/member"];
