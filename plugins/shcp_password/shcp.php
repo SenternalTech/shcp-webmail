@@ -73,9 +73,11 @@ class rcube_shcp_password
     /** Don't buffer a runaway response; the real one is a few hundred bytes. */
     private const MAX_RESPONSE_BYTES = 65536;
 
-    /** Panel-side policy, mirrored for fast local feedback. See check_strength(). */
+    /**
+     * The panel accepts nothing shorter, whatever its administrator sets (the panel's
+     * PasswordPolicy::FLOOR_LENGTH). The length it asks for is usually higher.
+     */
     private const MIN_LENGTH = 8;
-    private const MAX_LENGTH = 128;
 
     /**
      * The driver's own sentences, in the panel's languages. In this file because Roundcube
@@ -89,11 +91,9 @@ class rcube_shcp_password
             'refused' => 'The control panel did not accept the change.',
             'too_many' => 'Too many attempts. Wait a few minutes, then try again.',
             'control_characters' => 'Control characters are not allowed.',
-            'too_short' => 'Use at least %d characters.',
-            'too_long' => 'Use at most %d characters.',
-            'uppercase' => 'Include at least one uppercase letter.',
-            'lowercase' => 'Include at least one lowercase letter.',
-            'digit' => 'Include at least one digit.',
+            'too_short' => 'Choose a longer password.',
+            'rule_long' => 'Choose a long password that is hard to guess, for example several words in a row.',
+            'rule_checked' => 'If it does not meet the rules of this server, you see what is missing when you save.',
         ],
         'de' => [
             'not_set_up' => 'Passwortänderungen sind auf diesem Server nicht eingerichtet. Wenden Sie sich an Ihren Anbieter.',
@@ -102,11 +102,9 @@ class rcube_shcp_password
             'refused' => 'Das Control Panel hat die Änderung nicht angenommen.',
             'too_many' => 'Zu viele Versuche. Warten Sie einige Minuten und versuchen Sie es dann erneut.',
             'control_characters' => 'Steuerzeichen sind nicht erlaubt.',
-            'too_short' => 'Verwenden Sie mindestens %d Zeichen.',
-            'too_long' => 'Verwenden Sie höchstens %d Zeichen.',
-            'uppercase' => 'Verwenden Sie mindestens einen Großbuchstaben.',
-            'lowercase' => 'Verwenden Sie mindestens einen Kleinbuchstaben.',
-            'digit' => 'Verwenden Sie mindestens eine Ziffer.',
+            'too_short' => 'Wählen Sie ein längeres Passwort.',
+            'rule_long' => 'Wählen Sie ein langes Passwort, das schwer zu erraten ist, zum Beispiel mehrere Wörter hintereinander.',
+            'rule_checked' => 'Erfüllt es die Regeln dieses Servers nicht, sehen Sie beim Speichern, was fehlt.',
         ],
         'es' => [
             'not_set_up' => 'El cambio de contraseña no está configurado en este servidor. Contacte con su proveedor.',
@@ -115,11 +113,9 @@ class rcube_shcp_password
             'refused' => 'El panel de control no aceptó el cambio.',
             'too_many' => 'Demasiados intentos. Espere unos minutos e inténtelo de nuevo.',
             'control_characters' => 'No se permiten caracteres de control.',
-            'too_short' => 'Use al menos %d caracteres.',
-            'too_long' => 'Use como máximo %d caracteres.',
-            'uppercase' => 'Incluya al menos una letra mayúscula.',
-            'lowercase' => 'Incluya al menos una letra minúscula.',
-            'digit' => 'Incluya al menos un número.',
+            'too_short' => 'Elija una contraseña más larga.',
+            'rule_long' => 'Elija una contraseña larga y difícil de adivinar, por ejemplo varias palabras seguidas.',
+            'rule_checked' => 'Si no cumple las reglas de este servidor, al guardar verá qué falta.',
         ],
         'fr' => [
             'not_set_up' => 'Le changement de mot de passe n’est pas configuré sur ce serveur. Contactez votre fournisseur.',
@@ -128,24 +124,32 @@ class rcube_shcp_password
             'refused' => 'Le panneau de contrôle n’a pas accepté la modification.',
             'too_many' => 'Trop de tentatives. Attendez quelques minutes, puis réessayez.',
             'control_characters' => 'Les caractères de contrôle ne sont pas autorisés.',
-            'too_short' => 'Utilisez au moins %d caractères.',
-            'too_long' => 'Utilisez au maximum %d caractères.',
-            'uppercase' => 'Ajoutez au moins une lettre majuscule.',
-            'lowercase' => 'Ajoutez au moins une lettre minuscule.',
-            'digit' => 'Ajoutez au moins un chiffre.',
+            'too_short' => 'Choisissez un mot de passe plus long.',
+            'rule_long' => 'Choisissez un mot de passe long et difficile à deviner, par exemple plusieurs mots à la suite.',
+            'rule_checked' => 'S’il ne respecte pas les règles de ce serveur, vous verrez ce qui manque au moment d’enregistrer.',
         ],
     ];
+
+    /**
+     * The rules shown under the form. They name no length and no kind of character: an
+     * administrator sets both in the panel, and the panel's answer states the rule that
+     * was not met.
+     *
+     * @return string[]
+     */
+    public function strength_rules()
+    {
+        return [$this->own_text('rule_long'), $this->own_text('rule_checked')];
+    }
 
     /**
      * Strength hook. The `password` plugin calls this before save() when
      * password_minimum_score is set, and shows our reason next to its own
      * "too weak" text.
      *
-     * This mirrors the panel's policy rather than deferring to it, for one
-     * concrete reason: the endpoint is rate-limited to 10 requests per 5
-     * minutes. Without a local check, a user fumbling the rules a few times
-     * burns the whole budget and then gets a generic failure for five minutes.
-     * The panel stays authoritative — this only shortcuts the obvious cases.
+     * Only what the panel refuses under every setting is checked here, because the
+     * endpoint is rate-limited to 10 requests per 5 minutes. The rest is the panel's
+     * to decide, and its own sentence is shown.
      *
      * @param string $passwd Proposed new password
      *
@@ -617,16 +621,12 @@ class rcube_shcp_password
     }
 
     /**
-     * Local mirror of the panel's password policy.
-     *
-     * The character-class rules are Unicode-aware on purpose. Being LAXER than
-     * the panel is harmless — the panel rejects and its own message is shown.
-     * Being STRICTER would refuse a password the panel would have accepted,
-     * with no way for the user to tell who was wrong.
+     * Being laxer than the panel is harmless: it refuses, and its own message is shown.
+     * Being stricter would refuse a password that the panel accepts.
      *
      * @param string $passwd Proposed new password
      *
-     * @return string|null Human-readable reason, or null when compliant
+     * @return string|null Human-readable reason, or null to ask the panel
      */
     private function policy_violation($passwd)
     {
@@ -636,33 +636,7 @@ class rcube_shcp_password
 
         $length = function_exists('mb_strlen') ? mb_strlen($passwd, 'UTF-8') : strlen($passwd);
 
-        if ($length < self::MIN_LENGTH) {
-            return sprintf($this->own_text('too_short'), self::MIN_LENGTH);
-        }
-
-        if ($length > self::MAX_LENGTH) {
-            return sprintf($this->own_text('too_long'), self::MAX_LENGTH);
-        }
-
-        // preg_match with /u returns false on invalid UTF-8; in that case defer
-        // to the panel instead of guessing at the character classes.
-        if (preg_match('//u', $passwd) !== 1) {
-            return null;
-        }
-
-        if (!preg_match('/\p{Lu}/u', $passwd)) {
-            return $this->own_text('uppercase');
-        }
-
-        if (!preg_match('/\p{Ll}/u', $passwd)) {
-            return $this->own_text('lowercase');
-        }
-
-        if (!preg_match('/\p{Nd}/u', $passwd)) {
-            return $this->own_text('digit');
-        }
-
-        return null;
+        return $length < self::MIN_LENGTH ? $this->own_text('too_short') : null;
     }
 
     /**

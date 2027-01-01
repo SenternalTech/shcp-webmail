@@ -48,21 +48,32 @@ $notSetUp = 'Le changement de mot de passe n’est pas configuré sur ce serveur
 same($error($notSetUp), $save(403, $refusal('Forbidden')), 'a refused server is no riddle for the reader');
 same($error('Le panneau de contrôle n’a pas accepté la modification.'), $save(400, ''), 'a refusal without a reason');
 same(PASSWORD_CONNECT_ERROR, $save(500, 'oops')['code'], 'a panel fault');
-same([1, 'Utilisez au moins 8 caractères.'], $driver->check_strength('Ab1'), 'the length rule');
-same([5, ''], $driver->check_strength('New-Password-2'), 'a good password');
+same([1, 'Choisissez un mot de passe plus long.'], $driver->check_strength('Ab1-xyz'), 'shorter than the panel ever accepts');
+same([1, 'Les caractères de contrôle ne sont pas autorisés.'], $driver->check_strength("New-Password\t2"), 'a control character');
+// Everything else is the panel's to decide: an administrator sets the length and the strength there.
+foreach (['New-Password-2', 'eightchr', 'correct horse battery staple', 'ÉÉÉÉÉÉÉÉ', str_repeat('a', 200)] as $password) {
+    same([5, ''], $driver->check_strength($password), "left to the panel: $password");
+}
 same('reste  du texte', $save(400, $refusal("<script>reste\r\n</script> du <b>texte</b>"))['message'], "markup in the panel's answer is dropped");
 rcmail::get_instance()->config->values['shcp_password_token_file'] = '/nonexistent/token';
 same($error($notSetUp), $save(200, ''), 'a server without the token file');
 rcmail::get_instance()->config->values = ['shcp_password_token_file' => "$work/token", 'shcp_password_endpoint' => 'http://127.0.0.1:1/'];
 same($error('Le panneau de contrôle n’a pas répondu. Réessayez dans quelques minutes.', PASSWORD_CONNECT_ERROR), $save(200, ''), 'a panel that is down');
 
-// Every language has every sentence, with the same place for the number.
+// The rules under the form promise no number and no kind of character.
+foreach (['en_US' => 'Choose a long password', 'de_DE' => 'Wählen Sie ein langes Passwort', 'es_ES' => 'Elija una contraseña larga', 'fr_FR' => 'Choisissez un mot de passe long'] as $language => $start) {
+    $_SESSION = ['language' => $language];
+    $rules = $driver->strength_rules();
+    same([2, $start, 0], [count($rules), substr($rules[0], 0, strlen($start)), preg_match('/\d|[<>&]/', implode(' ', $rules))], "the rules in $language");
+}
+
+// Every language has every sentence, and none has a number in it.
 $texts = (new ReflectionClassConstant(rcube_shcp_password::class, 'TEXTS'))->getValue();
 same(['en', 'de', 'es', 'fr'], array_keys($texts), "the panel's languages");
 foreach ($texts as $language => $sentences) {
     same(array_keys($texts['en']), array_keys($sentences), "the sentences in $language");
     foreach ($sentences as $key => $sentence) {
-        same(substr_count($texts['en'][$key], '%d'), substr_count($sentence, '%'), "$language $key");
+        same(0, preg_match('/[%\d]/', $sentence), "$language $key");
     }
 }
 // Roundcube's own plugin escapes the reason before it shows it.
