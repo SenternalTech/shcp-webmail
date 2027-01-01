@@ -132,6 +132,10 @@ jobs:
       - name: List repair
         run: php tests/list-repair.php "$RUNNER_TEMP/assembled/payload"
 
+      # utils-style-blocks: the same style sheets as before, also with many blocks.
+      - name: Style blocks
+        run: php tests/style-blocks.php "$RUNNER_TEMP/assembled/payload"
+
       # Licence adjustments (shcp-master#1981): the substituted net_socket ships
       # with its BSD-2-Clause grant, and each omitted component is gone from both
       # the payload and the inventory.

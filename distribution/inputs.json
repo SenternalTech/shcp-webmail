@@ -420,6 +420,14 @@
       "test": ".github/workflows/distribution.yml \"List repair\": tests/list-repair.php on the assembled payload",
       "changed": "2026-12-31"
     },
+    "utils-style-blocks.patch": {
+      "path": "program/lib/Roundcube/rcube_utils.php",
+      "reason": "rcube_utils::mod_css_styles() copied the whole style sheet again for every block between { and }. The patch collects the result in a separate string, in one pass and with the same result.",
+      "upstream": "Not offered upstream yet; Roundcube 1.6.22 (https://github.com/roundcube/roundcubemail/blob/1.6.22/program/lib/Roundcube/rcube_utils.php) has the earlier version.",
+      "remove_when": "Roundcube rewrites style blocks in one pass; until then a Roundcube bump rebases the patch, and git apply --check fails the assembly when it no longer applies",
+      "test": ".github/workflows/distribution.yml \"Style blocks\": tests/style-blocks.php on the assembled payload",
+      "changed": "2026-12-31"
+    },
     "rcmcarddav-5.1.5-shcp.patch": {
       "path": "plugins/carddav",
       "reason": "shcp_dav binds the panel-managed contacts account to the signed-in mailbox (SC-737). rcmcarddav has no hook where that binding must be enforced, so the patch adds them: carddav_account and carddav_admin_settings supply the managed account and its preset, carddav_accounts_prepare and carddav_accounts_filter limit the accounts and address books a session can name, carddav_cache_access re-checks the binding on every address book operation and vCard export, cache-only ones included, and carddav_cache_namespace keeps each binding's cache apart. Without them one mailbox's session could reach another binding's address book or cached contacts.",

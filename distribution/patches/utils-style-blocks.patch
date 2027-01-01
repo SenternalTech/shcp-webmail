@@ -1,0 +1,27 @@
+--- a/program/lib/Roundcube/rcube_utils.php
++++ b/program/lib/Roundcube/rcube_utils.php
+@@ -624,7 +624,9 @@
+             }
+         };
+ 
++        // SHCP change notice: Senternal LLC changed this function on 2026-12-31 (one pass over the style blocks); why, upstream status and removal condition: distribution/inputs.json "patches" in https://github.com/SenternalTech/shcp-webmail.
+         $last_pos = 0;
++        $output = '';
+         $replacements = new rcube_string_replacer();
+ 
+         // cut out all contents between { and }
+@@ -645,10 +647,12 @@
+ 
+             $key      = $replacements->add(strlen($styles) ? " {$styles} " : '');
+             $repl     = $replacements->get_replacement($key);
+-            $source   = substr_replace($source, $repl, $pos+1, $length);
+-            $last_pos = $pos2 - ($length - strlen($repl));
++            $output  .= substr($source, $last_pos, $pos + 1 - $last_pos) . $repl;
++            $last_pos = $pos2;
+         }
+ 
++        $source = $output . substr($source, $last_pos);
++
+         // add #container to each tag selector and prefix to id/class identifiers
+         if ($container_id || $prefix) {
+             // Exclude rcube_string_replacer pattern matches, this is needed
