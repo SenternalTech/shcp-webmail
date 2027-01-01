@@ -412,6 +412,30 @@
       "test": ".github/workflows/distribution.yml \"Verify patches\": the assembled meta.json carries no maximum-scale",
       "changed": "2026-10-24"
     },
+    "washtml-long-lists.patch": {
+      "path": "program/lib/Roundcube/rcube_washtml.php",
+      "reason": "rcube_washtml::fix_broken_lists() moves a list that stands between two items into the item before it. It searched the whole message again for every list. The patch splits the message at its tags once and works on that list, with the same result. After two million steps it leaves the rest to the HTML parser.",
+      "upstream": "Not offered upstream yet; Roundcube 1.6.22 (https://github.com/roundcube/roundcubemail/blob/1.6.22/program/lib/Roundcube/rcube_washtml.php) has the earlier version.",
+      "remove_when": "Roundcube repairs lists in one pass; until then a Roundcube bump rebases the patch, and git apply --check fails the assembly when it no longer applies",
+      "test": ".github/workflows/distribution.yml \"List repair\": tests/list-repair.php on the assembled payload",
+      "changed": "2026-12-31"
+    },
+    "utils-style-blocks.patch": {
+      "path": "program/lib/Roundcube/rcube_utils.php",
+      "reason": "rcube_utils::mod_css_styles() copied the whole style sheet again for every block between { and }. The patch collects the result in a separate string, in one pass and with the same result.",
+      "upstream": "Not offered upstream yet; Roundcube 1.6.22 (https://github.com/roundcube/roundcubemail/blob/1.6.22/program/lib/Roundcube/rcube_utils.php) has the earlier version.",
+      "remove_when": "Roundcube rewrites style blocks in one pass; until then a Roundcube bump rebases the patch, and git apply --check fails the assembly when it no longer applies",
+      "test": ".github/workflows/distribution.yml \"Style blocks\": tests/style-blocks.php on the assembled payload",
+      "changed": "2026-12-31"
+    },
+    "washtml-attribute-limit.patch": {
+      "path": "program/lib/Roundcube/rcube_washtml.php",
+      "reason": "A message can name any number of attributes on one tag, and the DOM searches all of them for each new one. The patch keeps the first 200 attributes of an element. The HTML parser itself decides what an attribute is, and the allow list of rcube_washtml is applied to the result as before.",
+      "upstream": "Not offered upstream yet; Roundcube 1.6.22 (https://github.com/roundcube/roundcubemail/blob/1.6.22/program/lib/Roundcube/rcube_washtml.php) has no limit.",
+      "remove_when": "Roundcube or masterminds/html5 limits the attributes of an element; until then a bump of either rebases the patch, and git apply --check fails the assembly when it no longer applies",
+      "test": ".github/workflows/distribution.yml \"Attribute limit\": tests/attribute-limit.php on the assembled payload",
+      "changed": "2026-12-31"
+    },
     "rcmcarddav-5.1.5-shcp.patch": {
       "path": "plugins/carddav",
       "reason": "shcp_dav binds the panel-managed contacts account to the signed-in mailbox (SC-737). rcmcarddav has no hook where that binding must be enforced, so the patch adds them: carddav_account and carddav_admin_settings supply the managed account and its preset, carddav_accounts_prepare and carddav_accounts_filter limit the accounts and address books a session can name, carddav_cache_access re-checks the binding on every address book operation and vCard export, cache-only ones included, and carddav_cache_namespace keeps each binding's cache apart. Without them one mailbox's session could reach another binding's address book or cached contacts.",

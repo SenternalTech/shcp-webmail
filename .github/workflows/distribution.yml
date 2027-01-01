@@ -128,6 +128,18 @@ jobs:
               || { echo "the assembled rcmcarddav never raises $hook, which shcp_dav registers" >&2; exit 1; }
           done
 
+      # washtml-long-lists: the same repairs as before, also in a message with long lists.
+      - name: List repair
+        run: php tests/list-repair.php "$RUNNER_TEMP/assembled/payload"
+
+      # utils-style-blocks: the same style sheets as before, also with many blocks.
+      - name: Style blocks
+        run: php tests/style-blocks.php "$RUNNER_TEMP/assembled/payload"
+
+      # washtml-attribute-limit: 200 attributes per element, the rest of the message as before.
+      - name: Attribute limit
+        run: php tests/attribute-limit.php "$RUNNER_TEMP/assembled/payload"
+
       # Licence adjustments (shcp-master#1981): the substituted net_socket ships
       # with its BSD-2-Clause grant, and each omitted component is gone from both
       # the payload and the inventory.
