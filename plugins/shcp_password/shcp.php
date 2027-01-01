@@ -4,8 +4,9 @@
  * SHCP password driver for Roundcube's bundled `password` plugin.
  *
  * Roundcube resolves a driver as plugins/password/drivers/<password_driver>.php
- * holding a class named rcube_<password_driver>_password. The installer links
- * this file in as drivers/shcp.php and sets $config['password_driver'] = 'shcp'.
+ * holding a class named rcube_<password_driver>_password. The package's
+ * drivers/shcp.php loads this file, and the installer sets
+ * $config['password_driver'] = 'shcp'. shcp_sso loads it too, for tls_options().
  *
  * The driver owns no password storage of its own. It POSTs the change to the
  * panel's loopback internal API, which is the only component that knows how
@@ -78,7 +79,7 @@ class rcube_shcp_password
 
     /**
      * The driver's own sentences, in the panel's languages. In this file because Roundcube
-     * runs a copy of it from plugins/password/drivers/, away from any localization folder.
+     * looks for a driver's texts in the localization folder of its own password plugin.
      */
     private const TEXTS = [
         'en' => [

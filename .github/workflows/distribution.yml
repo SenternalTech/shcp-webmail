@@ -105,6 +105,10 @@ jobs:
       - name: Every file a jQuery UI page requests ships
         run: bash tests/jqueryui-page.sh "$RUNNER_TEMP/assembled/payload"
 
+      # shcp_sso and Roundcube's password plugin use the same driver class in one request.
+      - name: The password driver loads once, whichever plugin comes first
+        run: php tests/shcp-password/one-driver.php "$RUNNER_TEMP/assembled/payload"
+
       - name: shcp_sso replaces and ends sessions
         run: bash tests/shcp-sso/replace-session.sh "$RUNNER_TEMP/assembled/payload"
 
