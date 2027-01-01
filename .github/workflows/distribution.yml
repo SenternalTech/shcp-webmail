@@ -136,6 +136,10 @@ jobs:
       - name: Style blocks
         run: php tests/style-blocks.php "$RUNNER_TEMP/assembled/payload"
 
+      # washtml-attribute-limit: 200 attributes per element, the rest of the message as before.
+      - name: Attribute limit
+        run: php tests/attribute-limit.php "$RUNNER_TEMP/assembled/payload"
+
       # Licence adjustments (shcp-master#1981): the substituted net_socket ships
       # with its BSD-2-Clause grant, and each omitted component is gone from both
       # the payload and the inventory.

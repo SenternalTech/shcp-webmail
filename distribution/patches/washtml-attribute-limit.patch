@@ -1,0 +1,61 @@
+--- a/program/lib/Roundcube/rcube_washtml.php
++++ b/program/lib/Roundcube/rcube_washtml.php
+@@ -794,10 +794,7 @@
+         // DOMDocument does not support HTML5, try Masterminds parser if available
+         if (!$this->is_xml && class_exists('Masterminds\HTML5')) {
+             try {
+-                // disabled_html_ns=true is a workaround for the performance issue
+-                // https://github.com/Masterminds/html5-php/issues/181
+-                $html5 = new Masterminds\HTML5(['disable_html_ns' => true]);
+-                $node  = $html5->loadHTML($this->fix_html5($html));
++                $node = self::parse_html5($this->fix_html5($html));
+             }
+             catch (Exception $e) {
+                 // ignore, fallback to DOMDocument
+@@ -1070,6 +1067,46 @@
+     }
+ 
+     /**
++     * Parse HTML with Masterminds/HTML5, with at most 200 attributes per element
++     *
++     * SHCP change notice: Senternal LLC added this function on 2026-12-31 (attribute limit); why, upstream status and removal condition: distribution/inputs.json "patches" in https://github.com/SenternalTech/shcp-webmail.
++     *
++     * @param string $html HTML content
++     *
++     * @return DOMDocument
++     */
++    private static function parse_html5($html)
++    {
++        // disabled_html_ns=true is a workaround for the performance issue
++        // https://github.com/Masterminds/html5-php/issues/181
++        $html5  = new Masterminds\HTML5(['disable_html_ns' => true]);
++        $events = new class(false, $html5->getOptions()) extends Masterminds\HTML5\Parser\DOMTreeBuilder {
++            private $body = [];
++
++            public function startTag($name, $attributes = [], $selfClosing = false)
++            {
++                $attributes = array_slice($attributes, 0, 200, true);
++
++                // every <body> tag adds its attributes to the same element
++                if ($name === 'body') {
++                    $this->body += $attributes;
++                    if (count($this->body) > 200) {
++                        $attributes = [];
++                    }
++                }
++
++                return parent::startTag($name, $attributes, $selfClosing);
++            }
++        };
++
++        $scanner = new Masterminds\HTML5\Parser\Scanner($html);
++        $parser  = new Masterminds\HTML5\Parser\Tokenizer($scanner, $events);
++        $parser->parse();
++
++        return $events->document();
++    }
++
++    /**
+      * Cleanup and workarounds on input to Masterminds/HTML5
+      *
+      * @param string $html HTML content
