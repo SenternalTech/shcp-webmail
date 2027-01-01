@@ -516,6 +516,9 @@ if ($mode === 'inject') {
     echo show_imap($plugin->inject_imap_auth($baseline_imap)), "\n";
     echo show_smtp($plugin->inject_smtp_auth($baseline_smtp)), "\n";
     echo show_sieve($plugin->inject_sieve_auth($baseline_sieve)), "\n";
+    // SC-676: the master password is read from the sidecar per connection, never kept in the session.
+    $master_pw = trim((string) (explode("\n", (string) file_get_contents($sidecar))[1] ?? ''));
+    echo 'SESSION_HOLDS_MASTER=' . (($master_pw !== '' && str_contains(serialize($_SESSION ?? []), $master_pw)) ? 1 : 0), "\n";
     exit(0);
 }
 
