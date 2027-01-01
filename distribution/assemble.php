@@ -2,6 +2,9 @@
 <?php
 declare(strict_types=1);
 
+// Reviewed substitutions (inputs.json): net_socket for its licence, the others for their upstream fixes.
+const WM_SUBSTITUTIONS = ['net_socket', 'html5', 'guzzle', 'psr7', 'carddav_guzzle', 'carddav_psr7', 'carddav_promises'];
+
 // Offline assembly only. Packaging additionally requires the source audit and
 // a manifest signature from the separate release authority.
 function wm_json(string $path): array
@@ -228,7 +231,13 @@ function wm_composer_records(string $payload, array $input): void
 function wm_substitute_package(string $inputs, string $output, string $payload, array $input): void
 {
     $target = "$payload/{$input['path']}";
-    wm_installed_package($payload, $input['package'], function (array $entry) use ($input): array {
+    // The tree whose vendor directory holds the package: Roundcube itself, or a plugin that brings its own.
+    $vendored = "/vendor/{$input['package']}";
+    if (!str_ends_with($target, $vendored)) {
+        throw new RuntimeException('Substitution path is not a vendored package: ' . $input['path']);
+    }
+    $tree = substr($target, 0, -strlen($vendored));
+    wm_installed_package($tree, $input['package'], function (array $entry) use ($input): array {
         if ($entry['version'] !== $input['replaces']) {
             throw new RuntimeException('Substitution no longer matches upstream: ' . $input['package'] . '@' . $entry['version']);
         }
@@ -240,8 +249,11 @@ function wm_substitute_package(string $inputs, string $output, string $payload, 
         $entry['license'] = $input['license'];
         return $entry;
     });
-    wm_installed_version($payload, $input);
-    wm_composer_records($payload, $input);
+    wm_installed_version($tree, $input);
+    // rcmcarddav ships no composer.lock, and its composer.json requires none of these packages.
+    if ($tree === $payload || is_file("$tree/composer.lock")) {
+        wm_composer_records($tree, $input);
+    }
     $scratch = "$output/substitute";
     wm_directory($scratch);
     wm_unpack("$inputs/{$input['file']}", $scratch, $input);
@@ -345,7 +357,7 @@ function wm_changes_notice(string $patches, array $series, array $lock): string
         $text .= "\n## $patch\n\nChanged: {$meta['changed']}\n\nFiles: " . implode(', ', $files) . "\n\n{$meta['reason']}\n";
     }
     $text .= "\n## Substituted packages\n";
-    foreach (['net_socket', 'html5'] as $substitute) {
+    foreach (WM_SUBSTITUTIONS as $substitute) {
         $meta = $lock[$substitute];
         $text .= "\n- `{$meta['package']}` {$meta['replaces']} is replaced by {$meta['version']} in `{$meta['path']}`, and Composer's records name the new version. {$meta['reason']} Upstream: {$meta['upstream']}. Removed when: {$meta['remove_when']}.\n";
     }
@@ -381,8 +393,7 @@ function wm_assemble(string $inputs, string $output): void
         wm_process(['git', 'apply', __DIR__ . '/patches/' . $patch], "$payload/$target");
     }
     file_put_contents("$payload/SHCP-CHANGES.md", wm_changes_notice(__DIR__ . '/patches', $series, $lock));
-    // Reviewed substitutions: net_socket for its licence, html5 for its security fixes.
-    foreach (['net_socket', 'html5'] as $substitute) {
+    foreach (WM_SUBSTITUTIONS as $substitute) {
         wm_substitute_package($inputs, $output, $payload, $lock[$substitute]);
     }
     foreach ($lock['omit'] as $component => $omission) {

@@ -66,7 +66,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/inputs"
-          for k in roundcube carddav net_socket html5; do
+          for k in $(jq -r 'to_entries[] | select(.value | type == "object" and has("file")) | .key' distribution/inputs.json); do
             file=$(jq -er ".$k.file" distribution/inputs.json)
             url=$(jq -er ".$k.url" distribution/inputs.json)
             curl -fsSL --retry 3 -o "$RUNNER_TEMP/inputs/$file" "$url"
@@ -177,7 +177,7 @@ jobs:
           php -r '$v = (require $argv[1])["versions"]["masterminds/html5"]; exit($v["pretty_version"] === $argv[2] ? 0 : 1);' \
             "$payload/vendor/composer/installed.php" "$version" \
             || { echo "installed.php does not name html5 $version" >&2; exit 1; }
-          for k in html5 net_socket; do
+          for k in html5 net_socket guzzle psr7; do
             pkg=$(jq -er ".$k.package" distribution/inputs.json)
             want=$(jq -er ".$k.version" distribution/inputs.json)
             jq -e --arg p "$pkg" --arg v "$want" '[.packages[] | select(.name == $p) | .version] == [$v]' "$payload/composer.lock" >/dev/null \
@@ -189,3 +189,33 @@ jobs:
           php -r 'require $argv[1] . "/vendor/autoload.php"; $h = new Masterminds\HTML5(["disable_html_ns" => true]);
             $d = $h->loadHTML("<p title=\"x\">ok</p>"); exit($d->getElementsByTagName("p")->length === 1 ? 0 : 1);' "$payload" \
             || { echo "the substituted html5 does not parse" >&2; exit 1; }
+
+      # The HTTP client is the release inputs.json names in both vendor directories, and a
+      # request works without curl_exec, which the webmail PHP pool disables.
+      - name: Verify the HTTP client substitutions
+        run: |
+          set -euo pipefail
+          payload="$RUNNER_TEMP/assembled/payload"
+          inventory="$RUNNER_TEMP/inventory.json"
+          for k in guzzle psr7 carddav_guzzle carddav_psr7 carddav_promises; do
+            pkg=$(jq -er ".$k.package" distribution/inputs.json)
+            want=$(jq -er ".$k.version" distribution/inputs.json)
+            path=$(jq -er ".$k.path" distribution/inputs.json)
+            jq -e --arg id "$pkg@" --arg want "$pkg@$want" '[keys[] | select(startswith($id))] == [$want]' "$inventory" >/dev/null \
+              || { echo "the inventory does not name exactly $pkg $want" >&2; exit 1; }
+            php -r '$v = (require $argv[1])["versions"][$argv[2]]; exit($v["pretty_version"] === $argv[3] ? 0 : 1);' \
+              "$payload/${path%/"$pkg"}/composer/installed.php" "$pkg" "$want" \
+              || { echo "installed.php does not name $pkg $want for $k" >&2; exit 1; }
+          done
+          mkdir "$RUNNER_TEMP/http"
+          echo ok > "$RUNNER_TEMP/http/index.html"
+          php -S 127.0.0.1:8099 -t "$RUNNER_TEMP/http" >/dev/null 2>&1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          sleep 2
+          for vendor in vendor plugins/carddav/vendor; do
+            php -d disable_functions=curl_exec,curl_multi_exec -r 'require $argv[1];
+              $r = (new GuzzleHttp\Client(["timeout" => 10]))->get("http://127.0.0.1:8099/");
+              exit($r->getStatusCode() === 200 && trim((string)$r->getBody()) === "ok" ? 0 : 1);' "$payload/$vendor/autoload.php" \
+              || { echo "the HTTP client in $vendor cannot make a request" >&2; exit 1; }
+          done
