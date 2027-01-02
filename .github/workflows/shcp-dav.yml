@@ -40,6 +40,9 @@ jobs:
       - name: Check schema migration isolation and diagnostics
         run: php tests/shcp-dav/schema.php
 
+      - name: Check the managed contacts account's fixed fields
+        run: php tests/shcp-dav/preset.php
+
       # The fixture URL and digest come from distribution/inputs.json, the same
       # pin the distribution build uses, so the test cannot drift from what ships.
       - name: Fetch and verify the pinned rcmcarddav fixture
