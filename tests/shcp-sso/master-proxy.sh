@@ -76,6 +76,14 @@ else
     fail "managesieve_connect injection wrong: ${sieve_on} (want cid=${sc_user} pw=${sc_pass})"
 fi
 
+# SC-676: after all three hooks injected, the session holds no copy of the master password
+# (the plugin reads the sidecar per connection, never into $_SESSION).
+if grep -qx 'SESSION_HOLDS_MASTER=0' <<<"${on}"; then
+    pass 'the injected master password is never stored in $_SESSION (SC-676)'
+else
+    fail "the master password reached \$_SESSION: $(grep '^SESSION_HOLDS_MASTER' <<<"${on}")"
+fi
+
 # --- 3. the plugin loads on the mail task -----------------------------------
 tf="$(run task-filter "${PLUGIN}")"
 if grep -qx 'TASK=NULL' <<<"${tf}" && grep -qx 'LOADS_MAIL=1' <<<"${tf}"; then
