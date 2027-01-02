@@ -28,6 +28,8 @@ check(array_keys($prefs)===['_GLOBAL','shcp:'.$binding],'the managed account is 
 check(is_array($preset) && ($preset['discovery_url']??null)==='https://panel.example.test:8443/dav/','its address is the configured server');
 foreach(['discovery_url','username','password','ssl_noverify','preemptive_basic_auth'] as $field)
     check(in_array($field,$preset['fixed']??[],true),$field.' is fixed');
+check(($preset['username']??null)==='%u' && ($preset['password']??null)==='%p','it signs in as the mailbox user');
+check(($preset['active']??null)===true && ($preset['readonly']??null)===false,'it is switched on and can be changed');
 check(($preset['ssl_noverify']??null)===false,'the certificate is verified');
 check(($prefs['_GLOBAL']??null)===$global,'the global settings stay as they were');
 
